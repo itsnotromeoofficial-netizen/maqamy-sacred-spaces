@@ -22,6 +22,7 @@ export type Database = {
           team: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -48,6 +49,7 @@ export type Database = {
           title: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -79,6 +81,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           collection: string
           created_at?: string
@@ -110,12 +113,13 @@ export type Database = {
           customer_phone: string
           id: string
           invoice_number: string
-          items: Json
+          items: NonNullable<Json>
           order_id: string
           order_number: string
           total: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           customer_address: string
@@ -124,7 +128,7 @@ export type Database = {
           customer_phone: string
           id?: string
           invoice_number?: string
-          items?: Json
+          items?: NonNullable<Json>
           order_id: string
           order_number: string
           total?: number
@@ -138,7 +142,7 @@ export type Database = {
           customer_phone?: string
           id?: string
           invoice_number?: string
-          items?: Json
+          items?: NonNullable<Json>
           order_id?: string
           order_number?: string
           total?: number
@@ -159,6 +163,7 @@ export type Database = {
           day: string
           last_value: number
         }
+        ComputedFields: never
         Insert: {
           day: string
           last_value?: number
@@ -180,7 +185,7 @@ export type Database = {
           customer_phone: string
           id: string
           is_preorder: boolean
-          items: Json
+          items: NonNullable<Json>
           order_number: string
           payment_amount: number | null
           payment_environment: string | null
@@ -191,6 +196,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           approved_by?: string | null
           assigned_to?: string | null
@@ -201,7 +207,7 @@ export type Database = {
           customer_phone: string
           id?: string
           is_preorder?: boolean
-          items?: Json
+          items?: NonNullable<Json>
           order_number?: string
           payment_amount?: number | null
           payment_environment?: string | null
@@ -222,7 +228,7 @@ export type Database = {
           customer_phone?: string
           id?: string
           is_preorder?: boolean
-          items?: Json
+          items?: NonNullable<Json>
           order_number?: string
           payment_amount?: number | null
           payment_environment?: string | null
@@ -263,6 +269,7 @@ export type Database = {
           updated_at: string
           varieties: string[]
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           availability?: string
@@ -313,6 +320,7 @@ export type Database = {
           phone: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address: string
           created_at?: string
@@ -340,6 +348,7 @@ export type Database = {
           id: number
           key: string
         }
+        ComputedFields: never
         Insert: {
           bucket: string
           created_at?: string
@@ -360,6 +369,7 @@ export type Database = {
           id: string
           message: string | null
         }
+        ComputedFields: never
         Insert: {
           blocked?: boolean
           id: string
@@ -386,6 +396,7 @@ export type Database = {
           risk: string | null
           signals: Json | null
         }
+        ComputedFields: never
         Insert: {
           answer: number
           assessed_at?: string | null
@@ -420,6 +431,7 @@ export type Database = {
           updated_at: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
@@ -435,17 +447,18 @@ export type Database = {
       typography_settings: {
         Row: {
           id: string
-          settings: Json
+          settings: NonNullable<Json>
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
-          settings?: Json
+          settings?: NonNullable<Json>
           updated_at?: string
         }
         Update: {
           id?: string
-          settings?: Json
+          settings?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: []
@@ -456,8 +469,8 @@ export type Database = {
     }
     Functions: {
       guarded_place_order: { Args: { _proof: string }; Returns: string }
-      next_order_number: { Args: never; Returns: string }
-      place_order: { Args: never; Returns: string }
+      next_order_number: { Args: Record<PropertyKey, never>; Returns: string }
+      place_order: { Args: Record<PropertyKey, never>; Returns: string }
       rate_limit_clear: {
         Args: { _bucket: string; _key: string }
         Returns: undefined
