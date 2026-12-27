@@ -120,3 +120,10 @@
 - [x] Product availability: Available / Pre-order / Out of stock, set in admin; pre-orders are paid and flagged
 - [x] Order no. and invoice no. identical, daily sequence YYYYMMDD### (Malaysia time)
 - [x] Admin Assets tab to replace every website image
+
+## Client archive sync
+- [x] Import client source without redesigning or changing behavior; preserve platform-managed configuration
+- [x] Apply supplied affiliate and voucher database scripts and verify access
+- [x] Check imported source, tests, and customer/admin screens
+
+Sync verification: 58 client tests passed; desktop/mobile pages, signed-in affiliate form, owner affiliate reports, and voucher create/edit/delete checked. Application source is byte-identical to the upload except platform-managed generated types and preserved preview auth storage. Client site-assets code emits an uncached server-snapshot warning; left unchanged per the owner’s no-source-change instruction. A paid discounted checkout, commission settlement, and device compass sensors were not exercised.

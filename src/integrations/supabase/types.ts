@@ -14,23 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_accounts: {
+        Row: {
+          created_at: string
+          id: string
+          password_hash: string
+          team: string
+          username: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          password_hash: string
+          team: string
+          username: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          password_hash?: string
+          team?: string
+          username?: string
+        }
+        Relationships: []
+      }
       affiliate_clicks: {
         Row: {
           affiliate_id: string
           created_at: string
           id: number
         }
+        ComputedFields: never
         Insert: {
           affiliate_id: string
           created_at?: string
-          id?: number
+          id?: never
         }
         Update: {
           affiliate_id?: string
           created_at?: string
-          id?: number
+          id?: never
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "affiliate_clicks_affiliate_id_fkey"
+            columns: ["affiliate_id"]
+            isOneToOne: false
+            referencedRelation: "affiliates"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       affiliate_commissions: {
         Row: {
@@ -49,6 +83,7 @@ export type Database = {
           status: string
           void_reason: string | null
         }
+        ComputedFields: never
         Insert: {
           affiliate_id: string
           amount: number
@@ -81,7 +116,29 @@ export type Database = {
           status?: string
           void_reason?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "affiliate_commissions_affiliate_id_fkey"
+            columns: ["affiliate_id"]
+            isOneToOne: false
+            referencedRelation: "affiliates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "affiliate_commissions_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "affiliate_commissions_payout_id_fkey"
+            columns: ["payout_id"]
+            isOneToOne: false
+            referencedRelation: "affiliate_payouts"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       affiliate_payouts: {
         Row: {
@@ -92,6 +149,7 @@ export type Database = {
           paid_by: string
           reference: string
         }
+        ComputedFields: never
         Insert: {
           affiliate_id: string
           amount: number
@@ -108,7 +166,15 @@ export type Database = {
           paid_by?: string
           reference?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "affiliate_payouts_affiliate_id_fkey"
+            columns: ["affiliate_id"]
+            isOneToOne: false
+            referencedRelation: "affiliates"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       affiliates: {
         Row: {
@@ -132,6 +198,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string
           approved_at?: string | null
@@ -176,30 +243,6 @@ export type Database = {
         }
         Relationships: []
       }
-      admin_accounts: {
-        Row: {
-          created_at: string
-          id: string
-          password_hash: string
-          team: string
-          username: string
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          password_hash: string
-          team: string
-          username: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          password_hash?: string
-          team?: string
-          username?: string
-        }
-        Relationships: []
-      }
       banners: {
         Row: {
           active: boolean
@@ -210,6 +253,7 @@ export type Database = {
           title: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -241,6 +285,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           collection: string
           created_at?: string
@@ -272,12 +317,13 @@ export type Database = {
           customer_phone: string
           id: string
           invoice_number: string
-          items: Json
+          items: NonNullable<Json>
           order_id: string
           order_number: string
           total: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           customer_address: string
@@ -286,7 +332,7 @@ export type Database = {
           customer_phone: string
           id?: string
           invoice_number?: string
-          items?: Json
+          items?: NonNullable<Json>
           order_id: string
           order_number: string
           total?: number
@@ -300,7 +346,7 @@ export type Database = {
           customer_phone?: string
           id?: string
           invoice_number?: string
-          items?: Json
+          items?: NonNullable<Json>
           order_id?: string
           order_number?: string
           total?: number
@@ -321,6 +367,7 @@ export type Database = {
           day: string
           last_value: number
         }
+        ComputedFields: never
         Insert: {
           day: string
           last_value?: number
@@ -346,7 +393,7 @@ export type Database = {
           discount_amount: number
           id: string
           is_preorder: boolean
-          items: Json
+          items: NonNullable<Json>
           order_number: string
           payment_amount: number | null
           payment_environment: string | null
@@ -359,13 +406,10 @@ export type Database = {
           voucher_code: string | null
           voucher_id: string | null
         }
+        ComputedFields: never
         Insert: {
-          voucher_code?: string | null
-          voucher_id?: string | null
           affiliate_code?: string | null
           affiliate_id?: string | null
-          delivered_at?: string | null
-          discount_amount?: number
           approved_by?: string | null
           assigned_to?: string | null
           created_at?: string
@@ -373,9 +417,11 @@ export type Database = {
           customer_email: string
           customer_name: string
           customer_phone: string
+          delivered_at?: string | null
+          discount_amount?: number
           id?: string
           is_preorder?: boolean
-          items?: Json
+          items?: NonNullable<Json>
           order_number?: string
           payment_amount?: number | null
           payment_environment?: string | null
@@ -385,14 +431,12 @@ export type Database = {
           total?: number
           updated_at?: string
           user_id: string
-        }
-        Update: {
           voucher_code?: string | null
           voucher_id?: string | null
+        }
+        Update: {
           affiliate_code?: string | null
           affiliate_id?: string | null
-          delivered_at?: string | null
-          discount_amount?: number
           approved_by?: string | null
           assigned_to?: string | null
           created_at?: string
@@ -400,9 +444,11 @@ export type Database = {
           customer_email?: string
           customer_name?: string
           customer_phone?: string
+          delivered_at?: string | null
+          discount_amount?: number
           id?: string
           is_preorder?: boolean
-          items?: Json
+          items?: NonNullable<Json>
           order_number?: string
           payment_amount?: number | null
           payment_environment?: string | null
@@ -412,13 +458,29 @@ export type Database = {
           total?: number
           updated_at?: string
           user_id?: string
+          voucher_code?: string | null
+          voucher_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "orders_affiliate_id_fkey"
+            columns: ["affiliate_id"]
+            isOneToOne: false
+            referencedRelation: "affiliates"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "orders_assigned_to_fkey"
             columns: ["assigned_to"]
             isOneToOne: false
             referencedRelation: "admin_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_voucher_id_fkey"
+            columns: ["voucher_id"]
+            isOneToOne: false
+            referencedRelation: "vouchers"
             referencedColumns: ["id"]
           },
         ]
@@ -443,6 +505,7 @@ export type Database = {
           updated_at: string
           varieties: string[]
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           availability?: string
@@ -493,6 +556,7 @@ export type Database = {
           phone: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address: string
           created_at?: string
@@ -520,6 +584,7 @@ export type Database = {
           id: number
           key: string
         }
+        ComputedFields: never
         Insert: {
           bucket: string
           created_at?: string
@@ -540,6 +605,7 @@ export type Database = {
           id: string
           message: string | null
         }
+        ComputedFields: never
         Insert: {
           blocked?: boolean
           id: string
@@ -566,6 +632,7 @@ export type Database = {
           risk: string | null
           signals: Json | null
         }
+        ComputedFields: never
         Insert: {
           answer: number
           assessed_at?: string | null
@@ -600,6 +667,7 @@ export type Database = {
           updated_at: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
@@ -615,17 +683,18 @@ export type Database = {
       typography_settings: {
         Row: {
           id: string
-          settings: Json
+          settings: NonNullable<Json>
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
-          settings?: Json
+          settings?: NonNullable<Json>
           updated_at?: string
         }
         Update: {
           id?: string
-          settings?: Json
+          settings?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: []
@@ -637,6 +706,7 @@ export type Database = {
           email: string
           voucher_id: string
         }
+        ComputedFields: never
         Insert: {
           added_by?: string
           created_at?: string
@@ -649,7 +719,15 @@ export type Database = {
           email?: string
           voucher_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "voucher_emails_voucher_id_fkey"
+            columns: ["voucher_id"]
+            isOneToOne: false
+            referencedRelation: "vouchers"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       vouchers: {
         Row: {
@@ -667,6 +745,7 @@ export type Database = {
           starts_on: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           applies_to?: string
@@ -704,28 +783,71 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      attach_voucher_to_order: {
-        Args: { _code: string; _order_number: string }
-        Returns: number
-      }
-      voucher_check: {
-        Args: { _code: string }
-        Returns: { applies_to: string; code: string; discount: number; offer_type: string; offer_value: number }[]
-      }
       affiliate_monthly: { Args: { _month: string }; Returns: Json }
       affiliate_public: {
         Args: { _code: string }
-        Returns: { code: string; customer_discount: number }[]
+        Returns: {
+          code: string
+          customer_discount: number
+        }[]
       }
       affiliate_record_payout: {
         Args: { _affiliate: string; _by: string; _reference: string }
-        Returns: Database["public"]["Tables"]["affiliate_payouts"]["Row"]
+        Returns: {
+          affiliate_id: string
+          amount: number
+          id: string
+          paid_at: string
+          paid_by: string
+          reference: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "affiliate_payouts"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       affiliate_register: {
-        Args: { _code: string; _full_name: string; _phone: string; _plan: string; _social: string }
-        Returns: Database["public"]["Tables"]["affiliates"]["Row"]
+        Args: {
+          _code: string
+          _full_name: string
+          _phone: string
+          _plan: string
+          _social: string
+        }
+        Returns: {
+          admin_note: string
+          approved_at: string | null
+          approved_by: string | null
+          bank_account_name: string
+          bank_account_number: string
+          bank_name: string
+          code: string
+          commission_rate: number
+          created_at: string
+          customer_discount: number
+          email: string
+          full_name: string
+          id: string
+          phone: string
+          promotion_plan: string
+          social_handle: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "affiliates"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
-      affiliate_release_due: { Args: never; Returns: number }
+      affiliate_release_due: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       affiliate_save_bank: {
         Args: { _account_name: string; _account_number: string; _bank: string }
         Returns: undefined
@@ -735,9 +857,14 @@ export type Database = {
         Args: { _code: string; _order_number: string }
         Returns: number
       }
+      attach_voucher_to_order: {
+        Args: { _code: string; _order_number: string }
+        Returns: number
+      }
+      code_is_free: { Args: { _code: string }; Returns: boolean }
       guarded_place_order: { Args: { _proof: string }; Returns: string }
-      next_order_number: { Args: never; Returns: string }
-      place_order: { Args: never; Returns: string }
+      next_order_number: { Args: Record<PropertyKey, never>; Returns: string }
+      place_order: { Args: Record<PropertyKey, never>; Returns: string }
       rate_limit_clear: {
         Args: { _bucket: string; _key: string }
         Returns: undefined
@@ -754,6 +881,28 @@ export type Database = {
           _window_seconds: number
         }
         Returns: boolean
+      }
+      voucher_check: {
+        Args: { _code: string }
+        Returns: {
+          applies_to: string
+          code: string
+          discount: number
+          offer_type: string
+          offer_value: number
+        }[]
+      }
+      voucher_discount_for: {
+        Args: {
+          _items: Json
+          _total: number
+          _user: string
+          _voucher: Omit<
+            Database["public"]["Tables"]["vouchers"]["Row"],
+            Database["public"]["Tables"]["vouchers"]["ComputedFields"]
+          >
+        }
+        Returns: number
       }
     }
     Enums: {
