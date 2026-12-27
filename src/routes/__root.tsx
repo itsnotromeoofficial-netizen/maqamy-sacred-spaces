@@ -13,10 +13,11 @@ import { useEffect, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
-import { LanguagePicker } from "@/components/maqamy/language-picker";
+import { SocialDock } from "@/components/maqamy/social-dock";
 import { TypographyProvider } from "@/components/maqamy/typography-provider";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { initLang } from "@/lib/i18n";
 
 function NotFoundComponent() {
   return (
@@ -79,7 +80,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "author", content: "MAQAMY Living Concepts" },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "MAQAMY" },
+      // Link-preview thumbnail; absolute so it works from every host.
+      { property: "og:image", content: "https://maqamy.co/og-image.jpg?v=2" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: "MAQAMY" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "https://maqamy.co/og-image.jpg?v=2" },
     ],
     links: [
       { rel: "preload", href: "/fonts/Aime-Regular-Trial.ttf", as: "font", type: "font/ttf", crossOrigin: "anonymous" },
@@ -114,13 +122,15 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterPath();
+  // Pick the visitor's language (saved choice or device language) once on load.
+  useEffect(() => { initLang(); }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
       <div key={pathname} className="animate-page-in">
         {pathname.startsWith("/admin") ? <Outlet /> : <TypographyProvider><Outlet /></TypographyProvider>}
       </div>
-      {pathname.startsWith("/admin") ? null : <LanguagePicker />}
+      {pathname.startsWith("/admin") || pathname === "/qiblah" || pathname === "/waktu-solat" ? null : <SocialDock />}
       <Toaster richColors position="top-center" />
     </QueryClientProvider>
   );

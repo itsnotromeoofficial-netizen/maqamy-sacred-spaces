@@ -1,7 +1,6 @@
 import authAsset from "@/assets/maqamy-auth.jpg.asset.json";
 import homeAsset from "@/assets/maqamy-home.jpg.asset.json";
 import jannaAsset from "@/assets/maqamy-janna.jpg.asset.json";
-import logoAsset from "@/assets/maqamy-logo.png.asset.json";
 import noorAsset from "@/assets/maqamy-noor.jpg.asset.json";
 import storyAsset from "@/assets/maqamy-story.jpg.asset.json";
 
@@ -17,7 +16,10 @@ export type ProductPackage = {
 };
 
 export type ProductCollection = {
+  /** Internal code kept in the database, carts, orders and payment keys. */
   name: CollectionName;
+  /** Name customers see. */
+  displayName: string;
   title: string;
   subtitle: string;
   quote: string;
@@ -32,7 +34,8 @@ export type ProductCollection = {
 // Asset proxy paths belong to the Lovable host, not the Vercel/custom domain.
 const assetUrl = (url: string) => new URL(url, "https://maqamy-sacred-spaces.lovable.app").href;
 export const brandAssets = {
-  logo: assetUrl(logoAsset.url),
+  // Optimised 640px copy of the supplied transparent logo (5.6 KB vs 77 KB), served from /public on every host.
+  logo: "/maqamy-logo.png",
   desert: assetUrl(homeAsset.url),
   prayerSpace: assetUrl(storyAsset.url),
   auth: assetUrl(authAsset.url),
@@ -43,13 +46,14 @@ const jannaCollection = assetUrl(jannaAsset.url);
 export const collections: ProductCollection[] = [
   {
     name: "Noor",
-    title: "Noor Collection",
-    subtitle: "Light in Every Day",
-    quote: "Let your home be a place of light.",
+    displayName: "Niizam",
+    title: "Niizam Collection",
+    subtitle: "Harmony in Every Line",
+    quote: "Where every line finds its place.",
     image: noorCollection,
-    imageAlt: "Noor prayer space collection with mihrab, rug, side table, and accessories",
+    imageAlt: "Niizam prayer space collection with mihrab, rug, side table, and accessories",
     story:
-      "A serene collection inspired by divine light. Clean lines, refined geometry, and warm tones create a prayer space that brings clarity, peace and presence to your home.",
+      "Niizam means order. Inspired by the harmony of Islamic geometry, this collection brings clean lines, precise patterns and warm, quiet light together, creating a prayer space where everything is in its right place and the heart can settle.",
     details: [
       "CNC Islamic pattern with precision-crafted intricate geometry.",
       "Warm white 3000K dimmable LED lighting.",
@@ -81,13 +85,14 @@ export const collections: ProductCollection[] = [
   },
   {
     name: "Janna",
-    title: "Janna Collection",
-    subtitle: "A Garden at Home",
-    quote: "A place of peace, a glimpse of Jannah.",
+    displayName: "Zahraa",
+    title: "Zahraa Collection",
+    subtitle: "Radiance in Bloom",
+    quote: "A space that blossoms with light.",
     image: jannaCollection,
-    imageAlt: "Janna prayer space collection with green mihrab, rug, side table, and accessories",
+    imageAlt: "Zahraa prayer space collection with green mihrab, rug, side table, and accessories",
     story:
-      "Inspired by the gardens of Jannah, this collection brings the beauty of nature and Islamic art together. Earthy tones, graceful patterns and natural textures create a tranquil space to reconnect with Allah.",
+      "Zahraa means radiant, the one who blossoms. Floral arabesques, layered light and natural textures come together in a prayer space that glows softly and feels alive, a garden of calm within your home.",
     details: [
       "Natural floral and arabesque motifs inspired by Islamic gardens.",
       "Layered 3D profile with warm LED backlighting.",
@@ -119,6 +124,11 @@ export const collections: ProductCollection[] = [
     ],
   },
 ];
+
+/** The name customers see for a collection code ("Noor" → "Niizam", "Janna" → "Zahraa"). */
+export function collectionDisplayName(code: string): string {
+  return collections.find((c) => c.name === code)?.displayName ?? code;
+}
 
 export function findPackage(collection: CollectionName, packageName: PackageName) {
   return collections.find((item) => item.name === collection)?.packages.find((item) => item.name === packageName);

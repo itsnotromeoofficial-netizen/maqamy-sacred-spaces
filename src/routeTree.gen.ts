@@ -11,15 +11,20 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AffiliateRouteImport } from './routes/affiliate'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CollectionsRouteImport } from './routes/collections'
 import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as QiblahRouteImport } from './routes/qiblah'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as StoryRouteImport } from './routes/story'
+import { Route as TaalimRouteImport } from './routes/taalim'
+import { Route as WaktuSolatRouteImport } from './routes/waktu-solat'
+import { Route as RCodeRouteImport } from './routes/r.$code'
 import { Route as ApiPublicAdminRouteImport } from './routes/api/public/admin'
-import { Route as ApiPublicShopperVerifyRouteImport } from './routes/api/public/shopper-verify'
+import { Route as ApiPublicWaktuSolatRouteImport } from './routes/api/public/waktu-solat'
 import { Route as ApiPublicPaymentsCheckoutRouteImport } from './routes/api/public/payments/checkout'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
@@ -33,6 +38,11 @@ const IndexRoute = IndexRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AffiliateRoute = AffiliateRouteImport.update({
+  id: '/affiliate',
+  path: '/affiliate',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -60,6 +70,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const QiblahRoute = QiblahRouteImport.update({
+  id: '/qiblah',
+  path: '/qiblah',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -70,14 +85,29 @@ const StoryRoute = StoryRouteImport.update({
   path: '/story',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TaalimRoute = TaalimRouteImport.update({
+  id: '/taalim',
+  path: '/taalim',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WaktuSolatRoute = WaktuSolatRouteImport.update({
+  id: '/waktu-solat',
+  path: '/waktu-solat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RCodeRoute = RCodeRouteImport.update({
+  id: '/r/$code',
+  path: '/r/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicAdminRoute = ApiPublicAdminRouteImport.update({
   id: '/api/public/admin',
   path: '/api/public/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicShopperVerifyRoute = ApiPublicShopperVerifyRouteImport.update({
-  id: '/api/public/shopper-verify',
-  path: '/api/public/shopper-verify',
+const ApiPublicWaktuSolatRoute = ApiPublicWaktuSolatRouteImport.update({
+  id: '/api/public/waktu-solat',
+  path: '/api/public/waktu-solat',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicPaymentsCheckoutRoute =
@@ -106,15 +136,20 @@ const LovableEmailAuthWebhookRoute = LovableEmailAuthWebhookRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/affiliate': typeof AffiliateRoute
   '/auth': typeof AuthRoute
   '/cart': typeof CartRoute
   '/collections': typeof CollectionsRoute
   '/orders': typeof OrdersRoute
   '/privacy': typeof PrivacyRoute
+  '/qiblah': typeof QiblahRoute
   '/reset-password': typeof ResetPasswordRoute
   '/story': typeof StoryRoute
+  '/taalim': typeof TaalimRoute
+  '/waktu-solat': typeof WaktuSolatRoute
+  '/r/$code': typeof RCodeRoute
   '/api/public/admin': typeof ApiPublicAdminRoute
-  '/api/public/shopper-verify': typeof ApiPublicShopperVerifyRoute
+  '/api/public/waktu-solat': typeof ApiPublicWaktuSolatRoute
   '/api/public/payments/checkout': typeof ApiPublicPaymentsCheckoutRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -123,15 +158,20 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/affiliate': typeof AffiliateRoute
   '/auth': typeof AuthRoute
   '/cart': typeof CartRoute
   '/collections': typeof CollectionsRoute
   '/orders': typeof OrdersRoute
   '/privacy': typeof PrivacyRoute
+  '/qiblah': typeof QiblahRoute
   '/reset-password': typeof ResetPasswordRoute
   '/story': typeof StoryRoute
+  '/taalim': typeof TaalimRoute
+  '/waktu-solat': typeof WaktuSolatRoute
+  '/r/$code': typeof RCodeRoute
   '/api/public/admin': typeof ApiPublicAdminRoute
-  '/api/public/shopper-verify': typeof ApiPublicShopperVerifyRoute
+  '/api/public/waktu-solat': typeof ApiPublicWaktuSolatRoute
   '/api/public/payments/checkout': typeof ApiPublicPaymentsCheckoutRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -141,15 +181,20 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/affiliate': typeof AffiliateRoute
   '/auth': typeof AuthRoute
   '/cart': typeof CartRoute
   '/collections': typeof CollectionsRoute
   '/orders': typeof OrdersRoute
   '/privacy': typeof PrivacyRoute
+  '/qiblah': typeof QiblahRoute
   '/reset-password': typeof ResetPasswordRoute
   '/story': typeof StoryRoute
+  '/taalim': typeof TaalimRoute
+  '/waktu-solat': typeof WaktuSolatRoute
+  '/r/$code': typeof RCodeRoute
   '/api/public/admin': typeof ApiPublicAdminRoute
-  '/api/public/shopper-verify': typeof ApiPublicShopperVerifyRoute
+  '/api/public/waktu-solat': typeof ApiPublicWaktuSolatRoute
   '/api/public/payments/checkout': typeof ApiPublicPaymentsCheckoutRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -160,15 +205,20 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/affiliate'
     | '/auth'
     | '/cart'
     | '/collections'
     | '/orders'
     | '/privacy'
+    | '/qiblah'
     | '/reset-password'
     | '/story'
+    | '/taalim'
+    | '/waktu-solat'
+    | '/r/$code'
     | '/api/public/admin'
-    | '/api/public/shopper-verify'
+    | '/api/public/waktu-solat'
     | '/api/public/payments/checkout'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
@@ -177,15 +227,20 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/admin'
+    | '/affiliate'
     | '/auth'
     | '/cart'
     | '/collections'
     | '/orders'
     | '/privacy'
+    | '/qiblah'
     | '/reset-password'
     | '/story'
+    | '/taalim'
+    | '/waktu-solat'
+    | '/r/$code'
     | '/api/public/admin'
-    | '/api/public/shopper-verify'
+    | '/api/public/waktu-solat'
     | '/api/public/payments/checkout'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
@@ -194,15 +249,20 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/affiliate'
     | '/auth'
     | '/cart'
     | '/collections'
     | '/orders'
     | '/privacy'
+    | '/qiblah'
     | '/reset-password'
     | '/story'
+    | '/taalim'
+    | '/waktu-solat'
+    | '/r/$code'
     | '/api/public/admin'
-    | '/api/public/shopper-verify'
+    | '/api/public/waktu-solat'
     | '/api/public/payments/checkout'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
@@ -212,15 +272,20 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  AffiliateRoute: typeof AffiliateRoute
   AuthRoute: typeof AuthRoute
   CartRoute: typeof CartRoute
   CollectionsRoute: typeof CollectionsRoute
   OrdersRoute: typeof OrdersRoute
   PrivacyRoute: typeof PrivacyRoute
+  QiblahRoute: typeof QiblahRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   StoryRoute: typeof StoryRoute
+  TaalimRoute: typeof TaalimRoute
+  WaktuSolatRoute: typeof WaktuSolatRoute
+  RCodeRoute: typeof RCodeRoute
   ApiPublicAdminRoute: typeof ApiPublicAdminRoute
-  ApiPublicShopperVerifyRoute: typeof ApiPublicShopperVerifyRoute
+  ApiPublicWaktuSolatRoute: typeof ApiPublicWaktuSolatRoute
   ApiPublicPaymentsCheckoutRoute: typeof ApiPublicPaymentsCheckoutRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
@@ -241,6 +306,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/affiliate': {
+      id: '/affiliate'
+      path: '/affiliate'
+      fullPath: '/affiliate'
+      preLoaderRoute: typeof AffiliateRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -278,6 +350,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/qiblah': {
+      id: '/qiblah'
+      path: '/qiblah'
+      fullPath: '/qiblah'
+      preLoaderRoute: typeof QiblahRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
@@ -292,6 +371,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StoryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/taalim': {
+      id: '/taalim'
+      path: '/taalim'
+      fullPath: '/taalim'
+      preLoaderRoute: typeof TaalimRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/waktu-solat': {
+      id: '/waktu-solat'
+      path: '/waktu-solat'
+      fullPath: '/waktu-solat'
+      preLoaderRoute: typeof WaktuSolatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/r/$code': {
+      id: '/r/$code'
+      path: '/r/$code'
+      fullPath: '/r/$code'
+      preLoaderRoute: typeof RCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/admin': {
       id: '/api/public/admin'
       path: '/api/public/admin'
@@ -299,11 +399,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/shopper-verify': {
-      id: '/api/public/shopper-verify'
-      path: '/api/public/shopper-verify'
-      fullPath: '/api/public/shopper-verify'
-      preLoaderRoute: typeof ApiPublicShopperVerifyRouteImport
+    '/api/public/waktu-solat': {
+      id: '/api/public/waktu-solat'
+      path: '/api/public/waktu-solat'
+      fullPath: '/api/public/waktu-solat'
+      preLoaderRoute: typeof ApiPublicWaktuSolatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/payments/checkout': {
@@ -340,15 +440,20 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  AffiliateRoute: AffiliateRoute,
   AuthRoute: AuthRoute,
   CartRoute: CartRoute,
   CollectionsRoute: CollectionsRoute,
   OrdersRoute: OrdersRoute,
   PrivacyRoute: PrivacyRoute,
+  QiblahRoute: QiblahRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   StoryRoute: StoryRoute,
+  TaalimRoute: TaalimRoute,
+  WaktuSolatRoute: WaktuSolatRoute,
+  RCodeRoute: RCodeRoute,
   ApiPublicAdminRoute: ApiPublicAdminRoute,
-  ApiPublicShopperVerifyRoute: ApiPublicShopperVerifyRoute,
+  ApiPublicWaktuSolatRoute: ApiPublicWaktuSolatRoute,
   ApiPublicPaymentsCheckoutRoute: ApiPublicPaymentsCheckoutRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { tr } from "@/lib/i18n";
+import { collectionDisplayName } from "@/lib/maqamy-products";
 
 import { supabase } from "@/integrations/supabase/client";
 
@@ -67,7 +68,7 @@ export function useCart() {
       return false;
     }
     await loadCart(data.user.id);
-    toast.success(tr(`${collection} ${packageName} added to cart.`, `${collection} ${packageName} ditambah ke troli.`));
+    toast.success(tr(`${collectionDisplayName(collection)} ${packageName} added to cart.`, `${collectionDisplayName(collection)} ${packageName} ditambah ke troli.`));
     return true;
   }, [cart, loadCart]);
 

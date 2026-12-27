@@ -69,7 +69,7 @@
 
 :root {
   --radius: 0.5rem;
-  --background: oklch(0.972 0.014 82.2);
+  --background: oklch(0.957 0.008 73.7); /* #F4F0EB warm off-white */
   --foreground: oklch(0.201 0.029 151.1);
   --card: oklch(0.991 0.006 78.1);
   --card-foreground: oklch(0.201 0.029 151.1);
@@ -90,12 +90,12 @@
   --ring: oklch(0.654 0.115 82.5);
   --brand-forest: oklch(0.185 0.045 151.3);
   --brand-forest-soft: oklch(0.274 0.055 151.4);
-  --brand-cream: oklch(0.932 0.031 82.6);
+  --brand-cream: oklch(0.957 0.008 73.7); /* #F4F0EB warm off-white */
   --brand-cream-deep: oklch(0.82 0.04 82.1);
   --brand-gold: oklch(0.672 0.127 82.4);
   --brand-gold-soft: oklch(0.79 0.087 86.2);
   --brand-ink: oklch(0.152 0.018 145.2);
-  --brand-mist: oklch(0.964 0.009 93.2);
+  --brand-mist: oklch(0.93 0.013 75.4); /* #EDE7DF soft stone for alternate sections */
   --banner-title-foreground: oklch(1 0 0);
   --banner-title-outline: oklch(0.12 0 0);
   --highlight: oklch(0.238 0.061 150.8);
@@ -216,10 +216,7 @@
   min-height: calc(100svh - 188px);
 }
 .maqamy-banner-title {
-  color: var(--banner-title-foreground);
-  -webkit-text-stroke: 2px var(--banner-title-outline);
-  paint-order: stroke fill;
-  text-shadow: 0 2px 4px var(--banner-title-outline);
+  text-shadow: 0 1px 2px oklch(0 0 0 / 0.45), 0 0 12px oklch(0 0 0 / 0.3);
 }
 .maqamy-arrival {
   animation: maqamy-fade-soft 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
@@ -351,3 +348,9 @@ button:active:not(:disabled), [role="button"]:active, a:active {
 .preview-navigation { font-size: var(--type-navigation-preview); line-height: 1.4; }
 .preview-footer { font-size: var(--type-footer-preview); line-height: 1.4; }
 .preview-accountHeading { font-size: var(--type-accountHeading-preview); line-height: 1.4; }
+
+/* Prayer app screens (Qiblah & Watch): deep green with a soft centre glow. */
+.maqamy-prayer-app {
+  background:
+    radial-gradient(120% 70% at 50% 35%, oklch(0.36 0.07 155) 0%, oklch(0.25 0.055 155) 45%, oklch(0.17 0.04 155) 100%);
+}

@@ -7,7 +7,6 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { lovable } from "@/integrations/lovable/index";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteImg } from "@/components/maqamy/site-img";
@@ -17,9 +16,7 @@ import { ShopperChallenge } from "@/components/maqamy/shopper-challenge";
 
 const registerSchema = () => z.object({
   fullName: z.string().trim().min(2, tr("Enter your full name", "Masukkan nama penuh anda")).max(100, tr("Name is too long", "Nama terlalu panjang")),
-  phone: z.string().trim().min(7, tr("Enter a valid phone number", "Masukkan nombor telefon yang sah")).max(30, tr("Phone number is too long", "Nombor telefon terlalu panjang")),
   email: z.string().trim().email(tr("Enter a valid email", "Masukkan e-mel yang sah")).max(255, tr("Email is too long", "E-mel terlalu panjang")),
-  address: z.string().trim().min(8, tr("Enter your delivery address", "Masukkan alamat penghantaran anda")).max(500, tr("Address is too long", "Alamat terlalu panjang")),
   password: z.string().min(8, tr("Password must be at least 8 characters", "Kata laluan mestilah sekurang-kurangnya 8 aksara")).max(128, tr("Password is too long", "Kata laluan terlalu panjang")),
 });
 
@@ -49,7 +46,7 @@ export const Route = createFileRoute("/auth")({
       { property: "og:title", content: "Customer Account — MAQAMY Living Concepts" },
       {
         property: "og:description",
-        content: "Create a MAQAMY customer account with name, phone, email, and address for a smooth premium checkout experience.",
+        content: "Create a MAQAMY customer account with your name and email for a smooth premium checkout experience.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -70,9 +67,7 @@ function AuthPage() {
   const [code, setCode] = useState("");
   const [values, setValues] = useState({
     fullName: "",
-    phone: "",
     email: "",
-    address: "",
     password: "",
   });
 
@@ -117,13 +112,14 @@ function AuthPage() {
         return;
       }
 
-      const { email, password, fullName, phone, address } = parsed.data;
+      // Phone and delivery address are collected at checkout, when they are needed.
+      const { email, password, fullName } = parsed.data;
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: {
           emailRedirectTo: siteUrl("/"),
-          data: { full_name: fullName, phone, address },
+          data: { full_name: fullName },
         },
       });
 
@@ -231,7 +227,7 @@ function AuthPage() {
           />
           <div className="absolute inset-0 bg-brand-forest/35" />
           <div className="absolute left-10 top-10 w-28">
-            <SiteImg slot="logo" alt="MAQAMY Living Concepts" className="w-full invert" />
+            <SiteImg slot="logo" alt="MAQAMY Living Concepts" className="w-full brightness-0 invert" />
           </div>
           <div className="absolute bottom-10 left-10 max-w-md text-brand-cream">
             <p className="type-body font-display text-3xl font-light italic leading-tight">{t("A place to return.", "Tempat untuk kembali.")}</p>
@@ -317,21 +313,12 @@ function AuthPage() {
                         <Field label={t("Full name", "Nama penuh")}>
                           <Input value={values.fullName} onChange={(event) => updateValue("fullName", event.target.value)} autoComplete="name" required />
                         </Field>
-                        <Field label={t("Phone number", "Nombor telefon")}>
-                          <Input value={values.phone} onChange={(event) => updateValue("phone", event.target.value)} autoComplete="tel" required />
-                        </Field>
                       </>
                     ) : null}
 
                     <Field label={t("Email", "E-mel")}>
                       <Input type="email" value={values.email} onChange={(event) => updateValue("email", event.target.value)} autoComplete="email" required />
                     </Field>
-
-                    {mode === "register" ? (
-                      <Field label={t("Delivery address", "Alamat penghantaran")}>
-                        <Textarea value={values.address} onChange={(event) => updateValue("address", event.target.value)} autoComplete="street-address" required />
-                      </Field>
-                    ) : null}
 
                     <Field label={t("Password", "Kata laluan")}>
                       <Input type="password" value={values.password} onChange={(event) => updateValue("password", event.target.value)} autoComplete={mode === "register" ? "new-password" : "current-password"} required />

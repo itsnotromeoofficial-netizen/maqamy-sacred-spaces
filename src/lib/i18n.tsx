@@ -4,23 +4,28 @@ export type Lang = "en" | "ms";
 const KEY = "maqamy-lang";
 
 let current: Lang = "en";
-let chosen = false;
 const listeners = new Set<() => void>();
 
 function emit() { listeners.forEach((fn) => fn()); }
 function subscribe(fn: () => void) { listeners.add(fn); return () => { listeners.delete(fn); }; }
 
+/**
+ * Use the visitor's saved choice, or else their device language (Malay → BM,
+ * anything else → English). There is no language pop-up; the EN/BM switch in
+ * the header changes it at any time.
+ */
 export function initLang() {
   if (typeof window === "undefined") return;
-  const saved = window.localStorage.getItem(KEY);
-  if (saved === "en" || saved === "ms") { current = saved; chosen = true; }
+  let saved: string | null = null;
+  try { saved = window.localStorage.getItem(KEY); } catch { /* storage unavailable */ }
+  if (saved === "en" || saved === "ms") current = saved;
+  else current = (navigator.languages ?? [navigator.language]).some((l) => /^ms\b|^ms-/i.test(l)) ? "ms" : "en";
   document.documentElement.lang = current;
   emit();
 }
 
 export function setLang(lang: Lang) {
   current = lang;
-  chosen = true;
   try { window.localStorage.setItem(KEY, lang); } catch { /* ignore */ }
   document.documentElement.lang = lang;
   emit();
@@ -35,19 +40,13 @@ export function useLang() {
   return { lang, t, setLang };
 }
 
-export function useLangChosen() {
-  const [ready, setReady] = useState(false);
-  const isChosen = useSyncExternalStore(subscribe, () => chosen, () => true);
-  useEffect(() => { initLang(); setReady(true); }, []);
-  return ready ? isChosen : true;
-}
 
 /** Malay copy for the fixed collections. */
 export const msCollections: Record<string, { subtitle: string; quote: string; story: string; details: string[]; collection: string[] }> = {
   Noor: {
-    subtitle: "Cahaya Setiap Hari",
-    quote: "Jadikan rumah anda tempat yang bercahaya.",
-    story: "Koleksi yang tenang, diilhamkan oleh cahaya Ilahi. Garisan yang bersih, geometri yang halus dan rona yang hangat mencipta ruang solat yang membawa kejelasan, ketenangan dan kehadiran ke dalam rumah anda.",
+    subtitle: "Harmoni dalam Setiap Garisan",
+    quote: "Di mana setiap garisan menemui tempatnya.",
+    story: "Niizam bermaksud keteraturan. Diilhamkan oleh harmoni geometri Islam, koleksi ini menyatukan garisan yang bersih, corak yang tepat dan cahaya hangat yang tenang, mencipta ruang solat di mana segalanya berada di tempatnya dan hati dapat tenang.",
     details: [
       "Corak Islamik CNC dengan geometri rumit yang dihasilkan secara tepat.",
       "Lampu LED putih hangat 3000K yang boleh dimalapkan.",
@@ -62,9 +61,9 @@ export const msCollections: Record<string, { subtitle: string; quote: string; st
     ],
   },
   Janna: {
-    subtitle: "Taman di Rumah",
-    quote: "Tempat yang damai, sekilas gambaran Jannah.",
-    story: "Diilhamkan oleh taman-taman Jannah, koleksi ini menggabungkan keindahan alam dan seni Islam. Rona bumi, corak yang anggun dan tekstur semula jadi mencipta ruang yang tenang untuk kembali kepada Allah.",
+    subtitle: "Sinar yang Mekar",
+    quote: "Ruang yang mekar dengan cahaya.",
+    story: "Zahraa bermaksud yang bersinar, yang mekar. Arabes bunga, cahaya berlapis dan tekstur semula jadi bergabung dalam ruang solat yang bercahaya lembut dan terasa hidup, sebuah taman ketenangan di dalam rumah anda.",
     details: [
       "Motif bunga dan arabes semula jadi yang diilhamkan oleh taman Islam.",
       "Profil 3D berlapis dengan lampu latar LED yang hangat.",

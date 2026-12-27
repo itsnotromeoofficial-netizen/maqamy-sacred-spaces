@@ -3,6 +3,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { createStripeClient, getStripeErrorMessage } from "@/lib/stripe.server";
 import { z } from "zod";
 import { type CheckoutRequest } from "./checkout-policy";
+import { collectionDisplayName } from "./maqamy-products";
 
 const orderItemSchema = z.object({ collection: z.string().min(1).max(60), package: z.string().min(1).max(60), quantity: z.number().int().min(1).max(10), unit_price: z.number().int().nonnegative() });
 
@@ -86,7 +87,7 @@ export async function checkoutForOrder(data: CheckoutRequest, context: { supabas
         try {
           const productId = current
             ? (typeof current.product === "string" ? current.product : current.product.id)
-            : (await stripe.products.create({ name: `${item.collection} ${item.package} edition` })).id;
+            : (await stripe.products.create({ name: `${collectionDisplayName(item.collection)} ${item.package} edition` })).id;
           const price = await stripe.prices.create({
             product: productId,
             currency: "myr",
@@ -114,17 +115,28 @@ export async function checkoutForOrder(data: CheckoutRequest, context: { supabas
         userId,
       });
 
+      // An affiliate code attached before payment becomes a one-time Stripe
+      // coupon for exactly the order's recorded discount.
+      const discount = Math.max(0, Math.min(order.discount_amount ?? 0, order.total));
+      const discounts = discount > 0 ? [{
+        coupon: (await stripe.coupons.create({
+          amount_off: discount * 100, currency: "myr", duration: "once", max_redemptions: 1,
+          name: `Affiliate ${order.affiliate_code ?? ""}`.trim().slice(0, 40),
+        }, { idempotencyKey: `maqamy-coupon-${order.id}-${data.environment}-${discount}` })).id,
+      }] : undefined;
+
       const session = await stripe.checkout.sessions.create({
         line_items: lineItems,
         mode: "payment",
         ui_mode: "embedded_page",
         return_url: data.returnUrl,
         customer: customerId,
+        ...(discounts ? { discounts } : {}),
         payment_intent_data: { description: `MAQAMY order ${data.orderNumber}` },
         metadata: { userId, order_id: order.id, order_number: data.orderNumber, managed_payments: "false" },
       }, {
         // A new payload version avoids Stripe replaying the previous unsupported-tax error.
-        idempotencyKey: `maqamy-${order.id}-${data.environment}-tax-unavailable`,
+        idempotencyKey: `maqamy-${order.id}-${data.environment}-tax-unavailable${discount > 0 ? `-aff${discount}` : ""}`,
       });
 
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

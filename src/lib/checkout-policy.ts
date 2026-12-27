@@ -2,7 +2,8 @@ import { z } from "zod";
 import { safeReturnUrl } from "./security-policy";
 
 export const checkoutRequestSchema = z.object({
-  orderNumber: z.string().regex(/^MQ-[A-Z0-9]{6,12}$/),
+  // New orders are YYYYMMDD plus a daily sequence of 3+ digits; older orders are MQ-XXXXXXXX.
+  orderNumber: z.string().regex(/^(?:MQ-[A-Z0-9]{6,12}|20\d{6}\d{3,6})$/),
   returnUrl: z.string().max(2000).refine(safeReturnUrl, "Invalid payment return address"),
   environment: z.enum(["sandbox", "live"]),
 }).strict();

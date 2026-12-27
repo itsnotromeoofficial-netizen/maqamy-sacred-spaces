@@ -1,8 +1,11 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { BANNER_TITLE_MAX, joinBannerTitle, splitBannerTitle } from "@/lib/banner-title";
 import { Ban, LogOut, Minus, PackageX, PackagePlus, Plus, Save, ShieldCheck, Trash2, Upload, UserPlus } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { AffiliatesPanel } from "@/components/maqamy/admin-affiliates-panel";
+import { VouchersPanel } from "@/components/maqamy/admin-vouchers-panel";
 import { TypographyPanel } from "@/components/maqamy/typography-panel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,13 +18,13 @@ import {
   deleteAdminBanner, listAdminBanners, setAdminAvailability, listAdminSiteAssets, saveAdminSiteAsset, resetAdminSiteAsset, saveAdminBanner, uploadAdminBanner, type AdminBanner,
   type AdminAccount, type AdminCustomer, type AdminInvoice, type AdminOrder, type AdminSession, type DeliveryMember,
 } from "@/lib/admin-api";
-import { brandAssets, formatRM } from "@/lib/maqamy-products";
+import { brandAssets, collectionDisplayName, formatRM } from "@/lib/maqamy-products";
 import { SITE_ASSET_SLOTS, refreshSiteAssets } from "@/lib/site-assets";
 import { ORDER_LABELS, ORDER_STATUSES, parseList, type OrderItem, type OrderStatus } from "@/lib/orders";
 
 type Product = Tables<"products">;
 type Order = AdminOrder;
-type Tab = "typography" | "orders" | "products" | "customers" | "admins" | "invoices" | "banners" | "assets";
+type Tab = "typography" | "orders" | "products" | "customers" | "admins" | "invoices" | "affiliates" | "vouchers" | "banners" | "assets";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({ meta: [
@@ -59,8 +62,9 @@ function AdminPage() {
     ...(session.master || isSales ? [
       { id: "products" as Tab, label: "Products" },
       { id: "customers" as Tab, label: "Customers" },
+      { id: "vouchers" as Tab, label: "Vouchers" },
     ] : []),
-    ...(session.master ? [{ id: "invoices" as Tab, label: "Invoices" }, { id: "banners" as Tab, label: "Banners" }, { id: "assets" as Tab, label: "Assets" }, { id: "typography" as Tab, label: "Typography" }, { id: "admins" as Tab, label: "Admin team" }] : []),
+    ...(session.master ? [{ id: "invoices" as Tab, label: "Invoices" }, { id: "affiliates" as Tab, label: "Affiliates" }, { id: "banners" as Tab, label: "Banners" }, { id: "assets" as Tab, label: "Assets" }, { id: "typography" as Tab, label: "Typography" }, { id: "admins" as Tab, label: "Admin team" }] : []),
   ];
 
   return <main className="min-h-screen bg-brand-mist text-brand-forest">
@@ -80,7 +84,7 @@ function AdminPage() {
         {tabs.map((t) => <button key={t.id} type="button" onClick={() => setTab(t.id)} className={`-mb-px whitespace-nowrap border-b-2 px-5 py-3 text-sm font-semibold transition-colors duration-300 ${tab === t.id ? "border-brand-forest text-brand-forest" : "border-transparent text-muted-foreground hover:text-brand-forest"}`}>{t.label}</button>)}
       </nav>
       <div key={tab} className="animate-fade-soft py-10">
-        {tabs.length === 0 ? <p className="text-sm text-muted-foreground">This team has no store-management permissions.</p> : tab === "typography" && session.master ? <TypographyPanel /> : tab === "orders" ? <OrdersPanel session={session} /> : tab === "products" ? <ProductsPanel /> : tab === "customers" ? <CustomersPanel canManage={session.master} /> : tab === "invoices" ? <InvoicesPanel /> : tab === "banners" ? <BannersPanel /> : tab === "assets" ? <AssetsPanel /> : <AdminsPanel />}
+        {tabs.length === 0 ? <p className="text-sm text-muted-foreground">This team has no store-management permissions.</p> : tab === "typography" && session.master ? <TypographyPanel /> : tab === "orders" ? <OrdersPanel session={session} /> : tab === "products" ? <ProductsPanel /> : tab === "customers" ? <CustomersPanel canManage={session.master} /> : tab === "invoices" ? <InvoicesPanel /> : tab === "vouchers" ? <VouchersTab /> : tab === "affiliates" && session.master ? <AffiliatesPanel /> : tab === "banners" ? <BannersPanel /> : tab === "assets" ? <AssetsPanel /> : <AdminsPanel />}
       </div>
     </div>
   </main>;
@@ -153,11 +157,12 @@ function OrdersPanel({ session }: { session: AdminSession }) {
             <div className="text-right">
               <StatusPill status={order.status as OrderStatus} />
               <p className={`mt-2 text-[10px] font-semibold uppercase tracking-[0.2em] ${order.payment_status === "paid" ? "text-brand-gold" : "text-muted-foreground"}`}>{order.payment_status === "paid" ? "Paid" : order.payment_status === "failed" ? "Payment failed" : "Not paid"}{order.is_preorder ? " · Pre-order" : ""}</p>
-              <p className="mt-3 font-display text-3xl">{formatRM(order.total)}</p>
+              <p className="mt-3 font-display text-3xl">{formatRM(order.total - (order.discount_amount ?? 0))}</p>
             </div>
           </div>
           <ul className="mt-4 border-t border-brand-forest/10 pt-4 text-sm">
             {items.map((item, i) => <li key={i} className="flex justify-between py-1"><span>{item.quantity} × {item.name ?? `${item.collection} ${item.package}`}</span><span>{formatRM(item.unit_price * item.quantity)}</span></li>)}
+            {order.discount_amount > 0 ? <li className="flex justify-between py-1 text-brand-gold"><span>{order.voucher_code ? `Voucher ${order.voucher_code}` : `Affiliate ${order.affiliate_code}`} discount</span><span>− {formatRM(order.discount_amount)}</span></li> : null}
           </ul>
           <div className="mt-5 flex flex-wrap gap-2">
             {order.status === "pending" && session.master ? (
@@ -239,6 +244,7 @@ function InvoicesPanel() {
           </div>
           <ul className="mt-4 border-t border-brand-forest/10 pt-4 text-sm">
             {items.map((item, i) => <li key={i} className="flex justify-between py-1"><span>{item.quantity} × {item.name ?? `${item.collection} ${item.package}`}</span><span>{formatRM(item.unit_price * item.quantity)}</span></li>)}
+            {(() => { const off = items.reduce((n, item) => n + item.unit_price * item.quantity, 0) - inv.total; return off > 0 ? <li className="flex justify-between py-1 text-brand-gold"><span>Discount</span><span>− {formatRM(off)}</span></li> : null; })()}
           </ul>
         </article>;
       })}
@@ -329,7 +335,7 @@ function ProductsPanel() {
         <div className="min-w-0">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-gold">{p.collection} · {p.package}</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-gold">{collectionDisplayName(p.collection)}{collectionDisplayName(p.collection) !== p.collection ? ` (${p.collection})` : ""} · {p.package}</p>
               <h3 className="mt-1 font-display text-2xl">{p.name}</h3>
               <p className="mt-1 text-sm text-muted-foreground">{formatRM(p.price)}{p.colours.length ? ` · ${p.colours.join(", ")}` : ""}{p.varieties.length ? ` · ${p.varieties.join(", ")}` : ""}</p>
             </div>
@@ -548,10 +554,10 @@ function BannersPanel() {
   if (!banners) return <Loading />;
   return <section>
     <div className="flex flex-wrap items-end justify-between gap-4">
-      <div><p className="text-xs font-semibold uppercase tracking-[0.3em] text-brand-gold">Home & collections carousel</p><h2 className="mt-2 font-display text-4xl font-light">{banners.length} banner{banners.length === 1 ? "" : "s"}</h2></div>
+      <div><p className="text-xs font-semibold uppercase tracking-[0.3em] text-brand-gold">Home page carousel</p><h2 className="mt-2 font-display text-4xl font-light">{banners.length} banner{banners.length === 1 ? "" : "s"}</h2></div>
       <Button variant="maqamy" onClick={() => { setAdding(true); setEditing(null); }}><Plus /> Add banner</Button>
     </div>
-    <p className="mt-4 max-w-xl text-sm leading-6 text-muted-foreground">Videos play automatically and slide away when they finish; pictures show for 5 seconds. The slides loop on the landing page and at the top of the collections page.</p>
+    <p className="mt-4 max-w-xl text-sm leading-6 text-muted-foreground">Videos play automatically and slide away when they finish; pictures show for 5 seconds. The slides loop at the top of the home page.</p>
 
     {adding || editing ? <BannerForm banner={editing} nextOrder={banners.length} onDone={async () => { setAdding(false); setEditing(null); await refresh(); }} onCancel={() => { setAdding(false); setEditing(null); }} /> : null}
 
@@ -559,11 +565,11 @@ function BannersPanel() {
       {banners.map((banner) => (
         <article key={banner.id} className="border border-brand-gold/25 bg-card">
           <div className="aspect-video bg-brand-ink">
-            {banner.kind === "video" ? <video src={banner.url} className="h-full w-full object-cover" muted playsInline /> : <img src={banner.url} alt={banner.title} className="h-full w-full object-cover" />}
+            {banner.kind === "video" ? <video src={banner.url} className="h-full w-full object-cover" muted playsInline /> : <img src={banner.url} alt={splitBannerTitle(banner.title).title} className="h-full w-full object-cover" />}
           </div>
           <div className="p-4">
             <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-brand-gold">{banner.kind} · order {banner.display_order}{banner.active ? "" : " · hidden"}</p>
-            <p className="mt-1 truncate text-sm font-semibold">{banner.title || "Untitled"}</p>
+            <p className="mt-1 truncate text-sm font-semibold">{splitBannerTitle(banner.title).title || "Untitled"}</p>{splitBannerTitle(banner.title).subtitle ? <p className="truncate text-xs uppercase tracking-[0.12em] text-brand-gold">{splitBannerTitle(banner.title).subtitle}</p> : null}
             <div className="mt-4 flex gap-2">
               <Button variant="outline" size="sm" onClick={() => { setEditing(banner); setAdding(false); }}>Edit</Button>
               <Button variant="ghost" size="sm" className="text-destructive" onClick={() => void remove(banner)}><Trash2 /></Button>
@@ -579,7 +585,8 @@ function BannersPanel() {
 function BannerForm({ banner, nextOrder, onDone, onCancel }: { banner: AdminBanner | null; nextOrder: number; onDone: () => void; onCancel: () => void }) {
   const [kind, setKind] = useState<"image" | "video">(banner?.kind === "video" ? "video" : "image");
   const [url, setUrl] = useState(banner?.url ?? "");
-  const [title, setTitle] = useState(banner?.title ?? "");
+  const [title, setTitle] = useState(() => splitBannerTitle(banner?.title).title);
+  const [subtitle, setSubtitle] = useState(() => splitBannerTitle(banner?.title).subtitle);
   const [order, setOrder] = useState(banner?.display_order ?? nextOrder);
   const [active, setActive] = useState(banner?.active ?? true);
   const [busy, setBusy] = useState(false);
@@ -611,7 +618,7 @@ function BannerForm({ banner, nextOrder, onDone, onCancel }: { banner: AdminBann
     } catch { toast.error("Enter a valid direct image or video URL."); return; }
     setBusy(true);
     try {
-      await saveAdminBanner({ data: { ...(banner ? { id: banner.id } : {}), kind, url, title, display_order: order, active } });
+      await saveAdminBanner({ data: { ...(banner ? { id: banner.id } : {}), kind, url, title: joinBannerTitle(title, subtitle), display_order: order, active } });
       toast.success("Banner saved");
       onDone();
     } catch (e) { toast.error(errorText(e, "Banner could not be saved.")); setBusy(false); }
@@ -625,7 +632,10 @@ function BannerForm({ banner, nextOrder, onDone, onCancel }: { banner: AdminBann
           {(["image", "video"] as const).map((k) => <Button key={k} type="button" variant={kind === k ? "maqamy" : "outline"} size="sm" onClick={() => setKind(k)}>{k === "image" ? "Picture" : "Video"}</Button>)}
         </div>
       </Field>
-      <Field label="Title (optional)"><Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Shown on the slide" /></Field>
+      <div className="grid gap-5">
+        <Field label="Title (optional)"><Input value={title} maxLength={60} onChange={(e) => setTitle(e.target.value)} placeholder="White, e.g. Syafi Naira" /></Field>
+        <Field label="Subtitle (optional)"><Input value={subtitle} maxLength={BANNER_TITLE_MAX - 63} onChange={(e) => setSubtitle(e.target.value)} placeholder="Gold, e.g. MAQAMY™ · Virtual Brand Ambassador" /></Field>
+      </div>
       <BannerMediaInput url={url} kind={kind} busy={busy} onUrl={setUrl} onKind={setKind} onUpload={upload} />
       <Field label="Slide order"><Input type="number" value={order} onChange={(e) => setOrder(Number(e.target.value) || 0)} /></Field>
       <Field label="Visibility">
@@ -693,4 +703,12 @@ function BannerMediaInput({ url, kind, busy, onUrl, onKind, onUpload }: {
       {kind === "video" ? <video src={url} controls muted playsInline className="h-full w-full object-contain" /> : <img src={url} alt="Banner preview" className="h-full w-full object-contain" />}
     </div> : null}
   </div>;
+}
+
+/* ---------------- Vouchers ---------------- */
+
+function VouchersTab() {
+  const [collections, setCollections] = useState<string[]>([]);
+  useEffect(() => { listAdminProducts().then((ps) => setCollections([...new Set(ps.map((p) => p.collection))])).catch(() => setCollections([])); }, []);
+  return <VouchersPanel collections={collections} />;
 }

@@ -1,17 +1,37 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { type StripeEnv, verifyWebhook } from "@/lib/stripe.server";
 
-async function markOrderPaid(session: { id: string; currency?: string | null; amount_subtotal?: number | null; metadata?: Record<string, string> | null }, env: StripeEnv, status: "paid" | "failed") {
+async function markOrderPaid(session: { id: string; currency?: string | null; amount_subtotal?: number | null; amount_total?: number | null; metadata?: Record<string, string> | null }, env: StripeEnv, status: "paid" | "failed") {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data: order, error: readError } = await supabaseAdmin.from("orders").select("id, total, payment_amount, user_id").eq("payment_session_id", session.id).eq("payment_environment", env).maybeSingle();
+  const { data: order, error: readError } = await supabaseAdmin.from("orders").select("*").eq("payment_session_id", session.id).eq("payment_environment", env).maybeSingle();
   if (readError) throw new Error("Payment binding could not be read.");
   if (!order || session.metadata?.['order_id'] !== order.id || session.metadata?.['userId'] !== order.user_id) throw new Error("Payment does not match an order.");
   if (status === "paid" && (session.currency !== "myr" || session.amount_subtotal !== (order.payment_amount ?? order.total * 100))) throw new Error("Payment amount does not match.");
+  const discount = Math.max(0, order.discount_amount ?? 0);
+  if (status === "paid" && typeof session.amount_total === "number" && session.amount_total !== (order.payment_amount ?? order.total * 100) - discount * 100) throw new Error("Payment total does not match the order discount.");
   const { error } = await supabaseAdmin
     .from("orders")
     .update({ payment_status: status })
     .eq("id", order.id).neq("payment_status", "paid");
   if (error) throw new Error("Payment status could not be saved.");
+  if (status === "paid" && order.affiliate_id) await recordCommission(supabaseAdmin, order);
+}
+
+/** One commission per paid referred order; repeated webhooks are ignored. */
+async function recordCommission(
+  db: Awaited<typeof import("@/integrations/supabase/client.server")>["supabaseAdmin"],
+  order: { id: string; order_number: string; total: number; items: unknown; affiliate_id: string | null; discount_amount: number | null },
+) {
+  if (!order.affiliate_id) return;
+  const { data: affiliate } = await db.from("affiliates").select("id, commission_rate").eq("id", order.affiliate_id).maybeSingle();
+  if (!affiliate) return;
+  const { commissionFor, itemSummary } = await import("@/lib/affiliate");
+  const { base, amount } = commissionFor(order.total, order.discount_amount ?? 0, Number(affiliate.commission_rate));
+  const { error } = await db.from("affiliate_commissions").upsert({
+    affiliate_id: affiliate.id, order_id: order.id, order_number: order.order_number,
+    item_summary: itemSummary(order.items), base_amount: base, rate: Number(affiliate.commission_rate), amount,
+  }, { onConflict: "order_id", ignoreDuplicates: true });
+  if (error) throw new Error("Affiliate commission could not be saved.");
 }
 
 async function handleWebhook(req: Request, env: StripeEnv) {

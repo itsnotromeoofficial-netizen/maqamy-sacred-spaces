@@ -9,8 +9,8 @@ export const SITE_ASSET_SLOTS = [
   { key: "home", label: "Home page background", fallback: brandAssets.desert },
   { key: "story", label: "Story / About us page image", fallback: brandAssets.prayerSpace },
   { key: "auth", label: "Sign-in & register page image", fallback: brandAssets.auth },
-  { key: "noor", label: "Noor collection product image", fallback: collections[0]!.image },
-  { key: "janna", label: "Janna collection product image", fallback: collections[1]!.image },
+  { key: "noor", label: "Niizam collection product image", fallback: collections[0]!.image },
+  { key: "janna", label: "Zahraa collection product image", fallback: collections[1]!.image },
 ] as const;
 
 export type SiteAssetKey = (typeof SITE_ASSET_SLOTS)[number]["key"];

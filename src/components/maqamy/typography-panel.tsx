@@ -69,18 +69,18 @@ export function TypographyPanel() {
       <aside className="min-w-0 lg:sticky lg:top-6">
         <p className="mb-4 text-xs font-semibold uppercase text-muted-foreground">{device === "desktop" ? "Desktop" : "Mobile & tablet"} preview · {dirty ? "Unsaved" : "Saved"}</p>
         <div className={`typography-preview border border-border bg-card p-5 ${device === "mobile" ? "mx-auto max-w-[390px]" : "w-full"}`} style={typographyVariables(settings, device) as CSSProperties}>
-          <p className="preview-navigation border-b border-border pb-4">Our story · Collections · Cart</p>
+          <p className="preview-navigation border-b border-border pb-4">Philosophy · Collections · Cart</p>
           <p className="preview-label mt-6 text-brand-gold">MAQAMY LIVING CONCEPTS</p>
           <h3 className="preview-homeHeading mt-3 font-light">A Space for the Heart to Be Present.</h3>
           <p className="preview-homeQuote mt-4 text-muted-foreground">Devotion cannot be designed, but its essence can be invited and nurtured through thoughtful spaces.</p>
           <h3 className="preview-heading mt-8 font-light">The MAQAMY Story</h3>
           <p className="preview-storyBody mt-3">Designed for the presence of the heart.</p>
-          <p className="preview-productCard mt-8">Noor Essential</p>
-          <h3 className="preview-productDetail mt-3 font-light">Noor Signature</h3>
+          <p className="preview-productCard mt-8">Niizam Essential</p>
+          <h3 className="preview-productDetail mt-3 font-light">Niizam Signature</h3>
           <p className="preview-price mt-3">RM 5,500</p>
           <p className="preview-body mt-3 text-muted-foreground">A complete prayer environment, considered from the mihrab to the final object.</p>
           <Button variant="maqamy" className="preview-control mt-5 h-auto min-h-10 whitespace-normal">Add to cart</Button>
-          <p className="preview-banner mt-6 maqamy-banner-title">Noor collection</p>
+          <p className="preview-banner mt-6 maqamy-banner-title">Niizam collection</p>
           <h3 className="preview-accountHeading mt-6">Customer account</h3>
           <p className="preview-footer mt-6 border-t border-border pt-4">MAQAMY Living Concepts © 2026</p>
         </div>

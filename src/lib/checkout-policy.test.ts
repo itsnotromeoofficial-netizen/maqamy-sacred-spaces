@@ -18,6 +18,11 @@ describe("checkout hosting and ownership input", () => {
   it("rejects browser-supplied customer ownership and prices", () => {
     assert.equal(checkoutRequestSchema.safeParse({ orderNumber: "MQ-ABC12345", returnUrl: "https://maqamy.co/cart", environment: "live", userId: "other", total: 1 }).success, false);
   });
+  it("accepts daily sequence order numbers and older MQ order numbers", () => {
+    const valid = (orderNumber: string) => checkoutRequestSchema.safeParse({ orderNumber, returnUrl: `https://maqamy.co/cart?order=${orderNumber}`, environment: "live" }).success;
+    for (const number of ["20261223001", "20261223999", "202612231000", "MQ-1A32EB6C"]) assert.equal(valid(number), true, number);
+    for (const number of ["", "20261223", "2026122301", "20261223001 ", "20261223001;x", "19991223001", "MQ-", "MQ-abc12345"]) assert.equal(valid(number), false, number);
+  });
   it("does not allow untrusted origins", () => {
     assert.equal(allowedCheckoutOrigin("https://evil.example"), false);
     assert.equal(allowedCheckoutOrigin("https://maqamy.co"), true);

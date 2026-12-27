@@ -1,5 +1,48 @@
 # MAQAMY rebuild
 
+## Niizam & Zahraa
+- [x] Customer-facing names Niizam (was Noor) and Zahraa (was Janna) with new bilingual copy; internal codes unchanged
+- [x] Collections heading "Order and radiance"; site background #F4F0EB
+- [ ] Owner: rename the six products in Admin → Products and the Stripe products
+
+## Simplify the website
+- [x] Opening logo screen on first visit only (later restored to every visit at the owner's request)
+- [x] Detect the phone's language instead of a language pop-up
+- [x] Menu: Our story · Collections; My orders under Account; Privacy in the footer
+- [x] Shopper check at sign-up only (removed from payment)
+- [x] Sign-up asks for name, email, password; phone and address at checkout
+- [x] Banner carousel on the home page only
+- [x] Retired the old story proposal, the AI shopper-check code and the unused teaser video
+
+## Prayer times & Qiblah
+- [x] Phone button shows Prayer times and Qiblah at the top of the column, above WhatsApp
+- [x] /waktu-solat: official zone times, live clock, Hijri date, next-prayer countdown, zone picker and location
+- [x] /qiblah: live compass with facing confirmation; degrees and distance on desktop
+
+## Interactive story
+- [x] Words light up as you read with gold key phrases, tap-to-reveal maqām meaning card, حضور القلب drawn in gold (reduced-motion safe, EN/BM)
+
+## Brand story v2
+- [x] Replace the Malaysia-led story (v1) with a brand-led v2 in English and Malay; keep v1 in code and docs/brand-story/
+
+## Mobile polish
+- [x] Enlarge phone tap areas for header, menu, footer links and EN/BM to about 44px without changing the layout
+- [x] Serve a 5.6 KB optimised logo instead of the 77 KB original
+
+## Contact button
+- [x] Floating MAQAMY contact button that opens into WhatsApp, Facebook, Instagram, Threads and YouTube (customer pages only)
+- [x] Verify links, open/close and Esc on desktop and mobile
+
+## Privacy page refresh
+- [x] Rewrite /privacy to match how the site works (Stripe, admin access, PDPA rights, retention, contact)
+- [x] Brand-styled layout: promises, icon cards, trusted-circle tiles, rights tiles, contact card
+- [x] Add SSM registration number 202603244326 (003889427-H)
+
+## Banner caption
+- [x] Replace the outlined banner title with a clean Aime caption: gold rule, white title, smaller gold subtitle
+- [x] Add separate Title and Subtitle fields to Admin → Banners (stored together, no schema change)
+- [x] Verify the caption on desktop and mobile
+
 ## Order deletion and admin product checkout
 - [x] Add owner-only order deletion (with invoice cleanup) to the admin console
 - [x] Create Stripe prices on demand for admin-added products so checkout opens
@@ -77,3 +120,10 @@
 - [x] Product availability: Available / Pre-order / Out of stock, set in admin; pre-orders are paid and flagged
 - [x] Order no. and invoice no. identical, daily sequence YYYYMMDD### (Malaysia time)
 - [x] Admin Assets tab to replace every website image
+
+## Client archive sync
+- [x] Import client source without redesigning or changing behavior; preserve platform-managed configuration
+- [x] Apply supplied affiliate and voucher database scripts and verify access
+- [x] Check imported source, tests, and customer/admin screens
+
+Sync verification: 58 client tests passed; desktop/mobile pages, signed-in affiliate form, owner affiliate reports, and voucher create/edit/delete checked. Application source is byte-identical to the upload except platform-managed generated types and preserved preview auth storage. Client site-assets code emits an uncached server-snapshot warning; left unchanged per the owner’s no-source-change instruction. A paid discounted checkout, commission settlement, and device compass sensors were not exercised.

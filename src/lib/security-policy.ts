@@ -11,8 +11,9 @@ const ownerActions = new Set([
   "listAdmins", "createAdmin", "deleteAdmin", "listInvoices", "searchInvoice",
   "approveOrder", "deleteOrder", "banCustomer", "deleteCustomer", "saveBanner", "deleteBanner",
   "uploadBanner", "listSiteAssets", "saveSiteAsset", "resetSiteAsset", "getTypography", "saveTypography",
+  "listAffiliates", "updateAffiliate", "listAffiliateCommissions", "payAffiliate", "affiliateMonthlyReport",
 ]);
-const salesActions = new Set(["session", "listProducts", "saveProduct", "adjustStock", "setStock", "setAvailability", "deleteProduct", "listCustomers", "listOrders", "listDeliveryTeam", "listBanners"]);
+const salesActions = new Set(["session", "listVouchers", "saveVoucher", "deleteVoucher", "addVoucherEmail", "removeVoucherEmail", "listProducts", "saveProduct", "adjustStock", "setStock", "setAvailability", "deleteProduct", "listCustomers", "listOrders", "listDeliveryTeam", "listBanners"]);
 const deliveryActions = new Set(["session", "listOrders", "updateOrderStatus"]);
 
 export function canAdminPerform(action: string, claims: AdminClaims) {

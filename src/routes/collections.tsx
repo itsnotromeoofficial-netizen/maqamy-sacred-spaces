@@ -2,20 +2,27 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, ShoppingBag } from "lucide-react";
 import { useState } from "react";
 
-import { BannerCarousel, useBanners } from "@/components/maqamy/banner-carousel";
+import { ProductGallery } from "@/components/maqamy/product-gallery";
 import { SiteFooter, SiteHeader } from "@/components/maqamy/site-chrome";
 import { Button } from "@/components/ui/button";
-import { collections, formatRM, type ProductCollection } from "@/lib/maqamy-products";
+import { collectionDisplayName, collections, formatRM, type ProductCollection } from "@/lib/maqamy-products";
 import { useSiteAsset } from "@/lib/site-assets";
+import { productPhotos } from "@/lib/product-gallery";
 import { useCart } from "@/lib/use-cart";
 import { useProducts, type CatalogueProduct } from "@/lib/use-products";
 import { msCollections, trWord, useLang } from "@/lib/i18n";
 
+/** Product "Details" and "The collection" lists are hidden until final specs are ready; set to true to show them again. */
+const SHOW_PRODUCT_DETAILS = false;
+
+/** The six sold-out Niizam and Zahraa launch editions are hidden; set to true to show them again. */
+const SHOW_LAUNCH_EDITIONS = false;
+
 export const Route = createFileRoute("/collections")({
   head: () => ({ meta: [
-    { title: "Noor & Janna Collections — MAQAMY" },
-    { name: "description", content: "Explore the complete Noor and Janna premium Islamic prayer-space collections and their Essential, Signature, and Bespoke editions." },
-    { property: "og:title", content: "Noor & Janna Collections — MAQAMY" },
+    { title: "Niizam & Zahraa Collections — MAQAMY" },
+    { name: "description", content: "Explore the Niizam and Zahraa premium Islamic prayer-space collections and their Essential, Signature, and Bespoke editions." },
+    { property: "og:title", content: "Niizam & Zahraa Collections — MAQAMY" },
     { property: "og:description", content: "Two complete prayer spaces, presented in full with every detail and package." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
@@ -26,6 +33,8 @@ export const Route = createFileRoute("/collections")({
 type GridItem = {
   key: string;
   collection: string;
+  /** Collection name shown to customers. */
+  label: string;
   packageName: string;
   name: string;
   price: number;
@@ -42,7 +51,6 @@ function CollectionsPage() {
   const { products } = useProducts();
   const { t } = useLang();
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
-  const banners = useBanners();
   const noorImage = useSiteAsset("noor");
   const jannaImage = useSiteAsset("janna");
   const statusOf = (product: CatalogueProduct | undefined): GridItem["availability"] => {
@@ -58,7 +66,8 @@ function CollectionsPage() {
         key: `${collection.name}-${pkg.name}`,
         collection: collection.name,
         packageName: pkg.name,
-        name: `${collection.name} ${pkg.name}`,
+        label: collection.displayName,
+        name: `${collection.displayName} ${pkg.name}`,
         price: product?.price ?? pkg.price,
         image: collection.name === "Noor" ? noorImage : collection.name === "Janna" ? jannaImage : collection.image,
         imageAlt: collection.imageAlt,
@@ -74,6 +83,7 @@ function CollectionsPage() {
     .map((product) => ({
       key: `extra-${product.id}`,
       collection: product.collection,
+      label: collectionDisplayName(product.collection),
       packageName: product.package,
       name: product.name,
       price: product.price,
@@ -84,7 +94,7 @@ function CollectionsPage() {
       product,
     }));
 
-  const all = [...items, ...extras];
+  const all = SHOW_LAUNCH_EDITIONS ? [...items, ...extras] : extras;
   const selected = all.find((item) => item.key === selectedKey) ?? null;
 
   return (
@@ -95,13 +105,12 @@ function CollectionsPage() {
         <ProductDetail key={selected.key} item={selected} signedIn={Boolean(userEmail)} onAdd={addToCart} onBack={() => setSelectedKey(null)} />
       ) : (
         <>
-          <BannerCarousel banners={banners} tone="dark" />
           <section className="px-5 pb-10 pt-10 sm:px-8 lg:px-12 lg:pb-14 lg:pt-14">
             <div className="mx-auto max-w-3xl text-center">
-              <p className="type-label text-[10px] font-semibold uppercase tracking-[0.5em] text-brand-gold">Sakinah</p>
-              <h1 className="type-heading mt-4 font-display text-3xl font-light italic leading-[1.1] sm:text-4xl">{t("Two expressions of peace", "Dua ekspresi ketenangan")}</h1>
+              <p className="type-label text-[10px] font-semibold uppercase tracking-[0.5em] text-brand-gold">Niizam · Zahraa</p>
+              <h1 className="type-heading mt-4 font-display text-3xl font-light italic leading-[1.1] sm:text-4xl">{t("Order and Radiance", "Keteraturan dan Sinar")}</h1>
               <p className="type-body mx-auto mt-4 max-w-md text-xs leading-6 text-muted-foreground">
-                {t("Complete prayer environments, considered from the mihrab to the final object.", "Persekitaran solat yang lengkap, dirancang dari mihrab hingga objek terakhir.")}
+                {t("Two prayer spaces for the home. One composed in quiet harmony, one blooming with light.", "Dua ruang solat untuk rumah. Satu tersusun dalam harmoni yang tenang, satu mekar dengan cahaya.")}
               </p>
             </div>
           </section>
@@ -133,11 +142,11 @@ function ProductCard({ item, onOpen }: { item: GridItem; onOpen: () => void }) {
         {item.image ? (
           <img src={item.image} alt={item.imageAlt} className="h-full w-full object-contain" loading="lazy" />
         ) : (
-          <span className="type-body font-display text-3xl italic text-brand-forest/20">{item.collection}</span>
+          <span className="type-body font-display text-3xl italic text-brand-forest/20">{item.label}</span>
         )}
       </div>
       <div className="flex flex-1 flex-col gap-1 p-3 sm:p-5">
-        <p className="type-label text-[9px] font-semibold uppercase tracking-[0.3em] text-brand-gold">{item.collection}</p>
+        <p className="type-label text-[9px] font-semibold uppercase tracking-[0.3em] text-brand-gold">{item.label}</p>
         <h3 className="type-productCard font-display text-base font-light leading-snug sm:text-xl">{trWord(item.packageName, lang)}</h3>
         <div className="mt-auto flex items-end justify-between gap-2 pt-2">
           <p className="font-display text-sm sm:text-lg type-price">{formatRM(item.price)}{item.packageName === "Bespoke" ? "+" : ""}</p>
@@ -157,6 +166,7 @@ function ProductDetail({ item, signedIn, onAdd, onBack }: {
   onBack: () => void;
 }) {
   const { t, lang } = useLang();
+  const photos = productPhotos(item.image, item.product?.id);
   const collection = item.collectionData;
   const ms = collection ? (lang === "ms" ? msCollections[collection.name] : undefined) : undefined;
   const includes = item.product?.specifications?.length
@@ -172,16 +182,16 @@ function ProductDetail({ item, signedIn, onAdd, onBack }: {
 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14">
           <figure className="maqamy-product-image min-w-0 self-start bg-brand-mist p-4 sm:p-8">
-            {item.image ? (
-              <img src={item.image} alt={item.imageAlt} className="mx-auto block h-auto w-full object-contain" />
+            {photos.length ? (
+              <ProductGallery photos={photos} alt={item.imageAlt} />
             ) : (
-              <span className="type-body grid aspect-square place-items-center font-display text-4xl italic text-brand-forest/20">{item.collection}</span>
+              <span className="type-body grid aspect-square place-items-center font-display text-4xl italic text-brand-forest/20">{item.label}</span>
             )}
           </figure>
 
           <div className="min-w-0 lg:sticky lg:top-6 lg:self-start">
             <p className="type-label text-[10px] font-semibold uppercase tracking-[0.45em] text-brand-gold">
-              {collection ? (ms?.subtitle ?? collection.subtitle) : item.collection}
+              {collection ? (ms?.subtitle ?? collection.subtitle) : item.label}
             </p>
             <h1 className="type-productDetail mt-3 font-display text-3xl font-light uppercase leading-tight sm:text-4xl">{item.name}</h1>
             {collection ? <p className="type-body mt-4 font-display text-lg font-light italic leading-snug sm:text-xl">“{ms?.quote ?? collection.quote}”</p> : null}
@@ -233,7 +243,7 @@ function ProductDetail({ item, signedIn, onAdd, onBack }: {
           </div>
         </div>
 
-        {collection ? (
+        {SHOW_PRODUCT_DETAILS && collection ? (
           <div className="mx-auto mt-14 grid max-w-4xl gap-10 md:grid-cols-2">
             <DetailList title={t("Details", "Butiran")} items={ms?.details ?? collection.details} />
             <DetailList title={t("The collection", "Koleksi")} items={ms?.collection ?? collection.collection} />
