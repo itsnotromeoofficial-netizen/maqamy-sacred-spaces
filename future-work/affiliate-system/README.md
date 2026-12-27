@@ -62,3 +62,17 @@ No new keys or Stripe settings are needed.
 
 Checkout without a code, payments, order status changes and deletes keep working before the two scripts
 are run. The new Affiliates, Vouchers and /affiliate screens show but report errors until then.
+
+## Introducers, link names and Collaborate (database script 0013)
+
+- **Introducer:** a new account (under 7 days old) that arrived through an affiliate link, or typed an
+  affiliate code at the cart, is saved once with that affiliate as introducer. For 12 months after
+  registering, its paid orders credit the introducer's commission (no extra discount), unless another
+  affiliate's code was used on that order. Shown on the customer's My orders page, Admin › Customers,
+  and the affiliate's "People you introduced" list (first name and initial only).
+- **Link name:** chosen at application, locked for 3 months. Then the affiliate can request a new name;
+  it works only after the owner approves it in Admin › Affiliates. The old name keeps crediting them
+  for 30 days.
+- **Menu:** Join Affiliate and Collaborate after Taalim. **Collaborate** (/collaborate) sends partner
+  enquiries to Admin › Enquiries (owner and Sales Team).
+- Script: `drizzle/migrations/0013_introducers_link_names_enquiries.sql`, applied by Lovable on sync.

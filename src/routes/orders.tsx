@@ -27,10 +27,12 @@ function OrdersPage() {
   const { itemCount, userEmail, loading, signOut } = useCart();
   const { t } = useLang();
   const [orders, setOrders] = useState<Tables<"orders">[] | null>(null);
+  const [introducer, setIntroducer] = useState<{ first_name: string; code: string } | null>(null);
 
   useEffect(() => {
     if (loading || !userEmail) return;
     void supabase.from("orders").select("*").order("created_at", { ascending: false }).then(({ data }) => setOrders(data ?? []));
+    void supabase.rpc("my_introducer").then(({ data }) => setIntroducer(Array.isArray(data) ? (data[0] ?? null) : null));
   }, [loading, userEmail]);
 
   return (
@@ -40,6 +42,7 @@ function OrdersPage() {
         <div className="mx-auto max-w-5xl">
           <p className="type-label text-xs font-semibold uppercase tracking-[0.3em] text-brand-gold">{t("Your orders", "Pesanan anda")}</p>
           <h1 className="type-heading mt-4 font-display text-3xl font-light leading-tight sm:text-4xl">{t("Order journey.", "Perjalanan pesanan.")}</h1>
+          {userEmail && introducer ? <p className="mt-5 inline-flex flex-wrap items-center gap-2 bg-brand-gold/15 px-4 py-2 text-sm"><span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7a5d1c]">{t("Introduced by", "Diperkenalkan oleh")}</span><span className="font-semibold">{introducer.first_name}</span><span className="text-brand-forest/70">· {introducer.code}</span></p> : null}
           {loading || (userEmail && !orders) ? <div className="mx-auto my-24 h-12 w-1 animate-spin-bar bg-brand-gold" /> : !userEmail ? (
             <Notice title={t("Sign in to see your orders.", "Log masuk untuk melihat pesanan anda.")} cta={<Link to="/auth" search={{ redirect: "/orders" }}>{t("Sign in", "Log masuk")} <ArrowRight /></Link>} />
           ) : !orders?.length ? (

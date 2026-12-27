@@ -13,6 +13,7 @@ import { SiteImg } from "@/components/maqamy/site-img";
 import { siteUrl } from "@/lib/site";
 import { tr, useLang } from "@/lib/i18n";
 import { ShopperChallenge } from "@/components/maqamy/shopper-challenge";
+import { currentIntroducer } from "@/lib/affiliate";
 
 const registerSchema = () => z.object({
   fullName: z.string().trim().min(2, tr("Enter your full name", "Masukkan nama penuh anda")).max(100, tr("Name is too long", "Nama terlalu panjang")),
@@ -72,6 +73,15 @@ function AuthPage() {
   });
 
   const safeRedirect = useMemo(() => search.redirect || "/", [search.redirect]);
+  const [introducer, setIntroducer] = useState<string | null>(null);
+  useEffect(() => {
+    const ref = currentIntroducer();
+    if (!ref) return;
+    void supabase.rpc("affiliate_intro", { _code: ref.code }).then(({ data }) => {
+      const row = Array.isArray(data) ? data[0] : null;
+      if (row?.first_name) setIntroducer(row.first_name);
+    });
+  }, []);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
@@ -260,6 +270,7 @@ function AuthPage() {
               {verify ? (
                 <>
                   {notice ? <p className="type-body mb-5 border border-brand-gold/30 bg-brand-mist p-3 text-sm text-brand-forest">{notice}</p> : null}
+                  {introducer && mode === "register" ? <p className="type-body mb-5 flex items-center gap-3 bg-brand-forest p-3 text-sm text-brand-cream"><span aria-hidden="true" className="text-brand-gold-soft">✦</span><span>{t(`You were introduced by ${introducer}. Your new account will note ${introducer} as your introducer.`, `Anda diperkenalkan oleh ${introducer}. Akaun baharu anda akan mencatat ${introducer} sebagai pengenal anda.`)}</span></p> : null}
                   <p className="type-body mb-5 text-sm leading-6 text-muted-foreground">
                     {t("Sent to", "Dihantar ke")} <span className="type-body font-semibold text-brand-forest">{verify.email}</span>
                   </p>

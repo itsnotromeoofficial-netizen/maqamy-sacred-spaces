@@ -14,7 +14,14 @@ async function markOrderPaid(session: { id: string; currency?: string | null; am
     .update({ payment_status: status })
     .eq("id", order.id).neq("payment_status", "paid");
   if (error) throw new Error("Payment status could not be saved.");
-  if (status === "paid" && order.affiliate_id) await recordCommission(supabaseAdmin, order);
+  if (status !== "paid") return;
+  let affiliateId = order.affiliate_id;
+  // No affiliate code on the order: credit the customer's introducer (12 months from registering).
+  if (!affiliateId) {
+    const credited = await supabaseAdmin.rpc("order_credit_introducer", { _order: order.id });
+    if (!credited.error && credited.data) affiliateId = credited.data;
+  }
+  if (affiliateId) await recordCommission(supabaseAdmin, { ...order, affiliate_id: affiliateId });
 }
 
 /** One commission per paid referred order; repeated webhooks are ignored. */

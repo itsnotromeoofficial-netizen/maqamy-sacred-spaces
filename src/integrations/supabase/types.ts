@@ -176,6 +176,123 @@ export type Database = {
           },
         ]
       }
+      affiliate_code_requests: {
+        Row: {
+          affiliate_id: string
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          id: string
+          new_code: string
+          old_code: string
+          status: string
+        }
+        Insert: {
+          affiliate_id: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          new_code: string
+          old_code: string
+          status?: string
+        }
+        Update: {
+          affiliate_id?: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          new_code?: string
+          old_code?: string
+          status?: string
+        }
+        Relationships: []
+      }
+      affiliate_old_codes: {
+        Row: {
+          affiliate_id: string
+          code: string
+          valid_until: string
+        }
+        Insert: {
+          affiliate_id: string
+          code: string
+          valid_until: string
+        }
+        Update: {
+          affiliate_id?: string
+          code?: string
+          valid_until?: string
+        }
+        Relationships: []
+      }
+      affiliate_referrals: {
+        Row: {
+          affiliate_id: string
+          code_used: string
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          affiliate_id: string
+          code_used: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          affiliate_id?: string
+          code_used?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      enquiries: {
+        Row: {
+          company: string
+          created_at: string
+          email: string
+          full_name: string
+          handled_by: string | null
+          id: string
+          message: string
+          partner_type: string
+          phone: string
+          status: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          company?: string
+          created_at?: string
+          email: string
+          full_name: string
+          handled_by?: string | null
+          id?: string
+          message: string
+          partner_type: string
+          phone?: string
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          company?: string
+          created_at?: string
+          email?: string
+          full_name?: string
+          handled_by?: string | null
+          id?: string
+          message?: string
+          partner_type?: string
+          phone?: string
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       affiliates: {
         Row: {
           admin_note: string
@@ -185,6 +302,7 @@ export type Database = {
           bank_account_number: string
           bank_name: string
           code: string
+          code_set_at: string
           commission_rate: number
           created_at: string
           customer_discount: number
@@ -207,6 +325,7 @@ export type Database = {
           bank_account_number?: string
           bank_name?: string
           code: string
+          code_set_at?: string
           commission_rate?: number
           created_at?: string
           customer_discount?: number
@@ -228,6 +347,7 @@ export type Database = {
           bank_account_number?: string
           bank_name?: string
           code?: string
+          code_set_at?: string
           commission_rate?: number
           created_at?: string
           customer_discount?: number
@@ -783,6 +903,38 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      affiliate_intro: {
+        Args: { _code: string }
+        Returns: { code: string; first_name: string }[]
+      }
+      affiliate_introduced: {
+        Args: Record<PropertyKey, never>
+        Returns: { commission: number; credited_until: string; joined: string; member: string; orders: number }[]
+      }
+      affiliate_request_code: {
+        Args: { _code: string }
+        Returns: Database["public"]["Tables"]["affiliate_code_requests"]["Row"]
+      }
+      affiliate_decide_code: {
+        Args: { _approve: boolean; _by: string; _request: string }
+        Returns: Database["public"]["Tables"]["affiliate_code_requests"]["Row"]
+      }
+      claim_introducer: {
+        Args: { _code: string }
+        Returns: string | null
+      }
+      my_introducer: {
+        Args: Record<PropertyKey, never>
+        Returns: { code: string; first_name: string; since: string }[]
+      }
+      order_credit_introducer: {
+        Args: { _order: string }
+        Returns: string | null
+      }
+      submit_enquiry: {
+        Args: { _company: string; _email: string; _message: string; _name: string; _phone: string; _type: string }
+        Returns: string
+      }
       affiliate_monthly: { Args: { _month: string }; Returns: Json }
       affiliate_public: {
         Args: { _code: string }
@@ -824,6 +976,7 @@ export type Database = {
           bank_account_number: string
           bank_name: string
           code: string
+          code_set_at: string
           commission_rate: number
           created_at: string
           customer_discount: number

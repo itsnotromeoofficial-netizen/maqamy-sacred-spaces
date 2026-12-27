@@ -12,7 +12,7 @@ import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 import { StripeEmbeddedCheckout } from "@/components/StripeEmbeddedCheckout";
 import { collectionDisplayName, formatRM } from "@/lib/maqamy-products";
 import { getStripeEnvironment } from "@/lib/stripe";
-import { useCart } from "@/lib/use-cart";
+import { claimIntroducer, useCart } from "@/lib/use-cart";
 import { requestCheckout } from "@/lib/checkout-api";
 import { currentRef, discountFor, forgetRef, normaliseCode, rememberRef, validCode } from "@/lib/affiliate";
 import { tr, trWord, useLang } from "@/lib/i18n";
@@ -275,6 +275,8 @@ function useAffiliateCode(total: number) {
       setApplied({ kind: "affiliate", code: row.code, percent: Number(row.customer_discount) });
       setInput(row.code);
       rememberRef(row.code);
+      // A new account that types an affiliate code is introduced by that affiliate.
+      void supabase.auth.getUser().then(({ data: u }) => { if (u.user) void claimIntroducer(u.user.id); });
     } finally { setChecking(false); }
   };
 

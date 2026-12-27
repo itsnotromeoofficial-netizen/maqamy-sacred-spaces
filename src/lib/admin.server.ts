@@ -78,9 +78,9 @@ export async function currentAdminClaims(claims: Claims): Promise<Claims | null>
 }
 
 export async function runAdminAction(action: string, input: unknown, claims: Claims) {
-  if (!Object.hasOwn(actions, action) && !Object.hasOwn(affiliateActions, action) && !Object.hasOwn(voucherActions, action)) throw new AdminError("Unknown action.");
+  if (!Object.hasOwn(actions, action) && !Object.hasOwn(affiliateActions, action) && !Object.hasOwn(voucherActions, action) && !Object.hasOwn(enquiryActions, action)) throw new AdminError("Unknown action.");
   if (!canAdminPerform(action, claims)) throw new AdminError("Your team does not have permission for this action.", 403);
-  const handler = Object.hasOwn(actions, action) ? actions[action] : Object.hasOwn(affiliateActions, action) ? affiliateActions[action] : voucherActions[action];
+  const handler = Object.hasOwn(actions, action) ? actions[action] : Object.hasOwn(affiliateActions, action) ? affiliateActions[action] : Object.hasOwn(voucherActions, action) ? voucherActions[action] : enquiryActions[action];
   if (!handler) throw new AdminError("Unknown action.");
   return handler(input, claims);
 }
@@ -192,7 +192,27 @@ export const affiliateActions: Record<string, Handler> = {
       if (row.status === "pending" || row.status === "approved" || row.status === "paid") s[row.status] += row.amount;
       sums.set(row.affiliate_id, s);
     }
-    return (affs ?? []).map((a) => ({ ...a, totals: sums.get(a.id) ?? { pending: 0, approved: 0, paid: 0, orders: 0 } }));
+    // Introduced customers and pending link-name requests (absent before migration 0013).
+    const [refs, reqs] = await Promise.all([
+      client.from("affiliate_referrals").select("affiliate_id").limit(50000),
+      client.from("affiliate_code_requests").select("id, affiliate_id, old_code, new_code, created_at").eq("status", "pending").limit(1000),
+    ]);
+    const introduced = new Map<string, number>();
+    for (const r of refs.data ?? []) introduced.set(r.affiliate_id, (introduced.get(r.affiliate_id) ?? 0) + 1);
+    const requests = new Map((reqs.data ?? []).map((r) => [r.affiliate_id, r]));
+    return (affs ?? []).map((a) => ({
+      ...a,
+      totals: sums.get(a.id) ?? { pending: 0, approved: 0, paid: 0, orders: 0 },
+      introduced: introduced.get(a.id) ?? 0,
+      code_request: requests.get(a.id) ?? null,
+    }));
+  },
+  decideAffiliateCode: async (input, c) => {
+    master(c);
+    const d = z.object({ id: z.string().uuid(), approve: z.boolean() }).parse(input);
+    const { data, error } = await (await db()).rpc("affiliate_decide_code", { _request: d.id, _approve: d.approve, _by: c.u });
+    if (error) throw new AdminError(error.message || "The request could not be updated.");
+    return data;
   },
   updateAffiliate: async (input, c) => {
     master(c);
@@ -337,6 +357,22 @@ export const voucherActions: Record<string, Handler> = {
     const { error } = await (await db()).from("voucher_emails").delete().eq("voucher_id", d.voucher_id).eq("email", d.email);
     if (error) throw new AdminError("Email could not be removed.");
     return { ok: true };
+  },
+};
+
+const enquiryUpdate = z.object({ id: z.string().uuid(), status: z.enum(["new", "replied", "closed"]) });
+
+export const enquiryActions: Record<string, Handler> = {
+  listEnquiries: async () => {
+    const { data, error } = await (await db()).from("enquiries").select("*").order("created_at", { ascending: false }).limit(500);
+    if (error) throw new AdminError("Enquiries could not be loaded");
+    return data ?? [];
+  },
+  updateEnquiry: async (input, c) => {
+    const d = enquiryUpdate.parse(input);
+    const { data, error } = await (await db()).from("enquiries").update({ status: d.status, handled_by: c.u, updated_at: new Date().toISOString() }).eq("id", d.id).select().single();
+    if (error) throw new AdminError("Enquiry could not be updated.");
+    return data;
   },
 };
 
@@ -517,10 +553,16 @@ export const actions: Record<string, Handler> = {
     const bans = new Map((users.data?.users ?? []).map((u) => [u.id, (u as { banned_until?: string | null }).banned_until ?? null]));
     const counts = new Map<string, number>();
     for (const o of orders ?? []) counts.set(o.user_id, (counts.get(o.user_id) ?? 0) + 1);
+    const [refs, affs] = await Promise.all([
+      client.from("affiliate_referrals").select("user_id, affiliate_id").limit(50000),
+      client.from("affiliates").select("id, full_name, code").limit(5000),
+    ]);
+    const affName = new Map((affs.data ?? []).map((a) => [a.id, { name: a.full_name, code: a.code }]));
+    const introducerOf = new Map((refs.data ?? []).map((r) => [r.user_id, affName.get(r.affiliate_id) ?? null]));
     return (profiles ?? []).map((p) => {
       const until = bans.get(p.id) ?? null;
       const active = until && new Date(until).getTime() > Date.now() ? until : null;
-      return { ...p, banned_until: active, orders: counts.get(p.id) ?? 0 };
+      return { ...p, banned_until: active, orders: counts.get(p.id) ?? 0, introducer: introducerOf.get(p.id) ?? null };
     });
   },
   banCustomer: async (input) => {

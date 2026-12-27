@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { AffiliatesPanel } from "@/components/maqamy/admin-affiliates-panel";
 import { VouchersPanel } from "@/components/maqamy/admin-vouchers-panel";
+import { EnquiriesPanel } from "@/components/maqamy/admin-enquiries-panel";
 import { TypographyPanel } from "@/components/maqamy/typography-panel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,7 +25,7 @@ import { ORDER_LABELS, ORDER_STATUSES, parseList, type OrderItem, type OrderStat
 
 type Product = Tables<"products">;
 type Order = AdminOrder;
-type Tab = "typography" | "orders" | "products" | "customers" | "admins" | "invoices" | "affiliates" | "vouchers" | "banners" | "assets";
+type Tab = "typography" | "orders" | "products" | "customers" | "admins" | "invoices" | "affiliates" | "vouchers" | "enquiries" | "banners" | "assets";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({ meta: [
@@ -63,6 +64,7 @@ function AdminPage() {
       { id: "products" as Tab, label: "Products" },
       { id: "customers" as Tab, label: "Customers" },
       { id: "vouchers" as Tab, label: "Vouchers" },
+      { id: "enquiries" as Tab, label: "Enquiries" },
     ] : []),
     ...(session.master ? [{ id: "invoices" as Tab, label: "Invoices" }, { id: "affiliates" as Tab, label: "Affiliates" }, { id: "banners" as Tab, label: "Banners" }, { id: "assets" as Tab, label: "Assets" }, { id: "typography" as Tab, label: "Typography" }, { id: "admins" as Tab, label: "Admin team" }] : []),
   ];
@@ -84,7 +86,7 @@ function AdminPage() {
         {tabs.map((t) => <button key={t.id} type="button" onClick={() => setTab(t.id)} className={`-mb-px whitespace-nowrap border-b-2 px-5 py-3 text-sm font-semibold transition-colors duration-300 ${tab === t.id ? "border-brand-forest text-brand-forest" : "border-transparent text-muted-foreground hover:text-brand-forest"}`}>{t.label}</button>)}
       </nav>
       <div key={tab} className="animate-fade-soft py-10">
-        {tabs.length === 0 ? <p className="text-sm text-muted-foreground">This team has no store-management permissions.</p> : tab === "typography" && session.master ? <TypographyPanel /> : tab === "orders" ? <OrdersPanel session={session} /> : tab === "products" ? <ProductsPanel /> : tab === "customers" ? <CustomersPanel canManage={session.master} /> : tab === "invoices" ? <InvoicesPanel /> : tab === "vouchers" ? <VouchersTab /> : tab === "affiliates" && session.master ? <AffiliatesPanel /> : tab === "banners" ? <BannersPanel /> : tab === "assets" ? <AssetsPanel /> : <AdminsPanel />}
+        {tabs.length === 0 ? <p className="text-sm text-muted-foreground">This team has no store-management permissions.</p> : tab === "typography" && session.master ? <TypographyPanel /> : tab === "orders" ? <OrdersPanel session={session} /> : tab === "products" ? <ProductsPanel /> : tab === "customers" ? <CustomersPanel canManage={session.master} /> : tab === "invoices" ? <InvoicesPanel /> : tab === "vouchers" ? <VouchersTab /> : tab === "enquiries" ? <EnquiriesPanel /> : tab === "affiliates" && session.master ? <AffiliatesPanel /> : tab === "banners" ? <BannersPanel /> : tab === "assets" ? <AssetsPanel /> : <AdminsPanel />}
       </div>
     </div>
   </main>;
@@ -392,6 +394,7 @@ function CustomersPanel({ canManage }: { canManage: boolean }) {
             <p className="mt-1 text-sm text-muted-foreground">{c.email} · {c.phone}</p>
             <p className="text-sm text-muted-foreground">{c.address}</p>
             <p className="mt-1 text-xs font-semibold uppercase tracking-[0.2em] text-brand-gold">{c.orders} orders · joined {new Date(c.created_at).toLocaleDateString()}</p>
+            <p className="mt-2 inline-block bg-brand-gold/15 px-2.5 py-1 text-xs">{c.introducer ? <>Introduced by <strong>{c.introducer.name}</strong> · {c.introducer.code}</> : <span className="text-muted-foreground">No introducer</span>}</p>
           </div>
           {canManage ? <div className="flex flex-wrap gap-2">
             {c.banned_until ? <Button variant="cream" size="sm" onClick={() => void run(() => banFn({ data: { id: c.id, duration: "none" } }), `${c.full_name} unbanned.`)}>Unban</Button> : <>

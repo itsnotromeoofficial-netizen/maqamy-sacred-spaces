@@ -93,7 +93,7 @@ export const deleteAdminOrder = ({ data }: D<{ id: string }>) => call("deleteOrd
 export type AdminInvoice = Tables<"invoices">;
 export const listAdminInvoices = () => call<AdminInvoice[]>("listInvoices");
 export const searchInvoices = ({ data }: D<{ order_number: string }>) => call<AdminInvoice[]>("searchInvoice", data);
-export type AdminCustomer = Tables<"profiles"> & { banned_until: string | null; orders: number };
+export type AdminCustomer = Tables<"profiles"> & { banned_until: string | null; orders: number; introducer?: { name: string; code: string } | null };
 export const listAdminCustomers = () => call<AdminCustomer[]>("listCustomers");
 export const banCustomer = ({ data }: D<{ id: string; duration: "30d" | "permanent" | "none" }>) => call("banCustomer", data);
 export const deleteCustomer = ({ data }: D<{ id: string }>) => call("deleteCustomer", data);
@@ -114,7 +114,9 @@ export const uploadAdminBanner = ({ data }: D<{ kind: "image" | "video"; filenam
 
 /* ---------- Affiliates (owner only) ---------- */
 export type AffiliateTotals = { pending: number; approved: number; paid: number; orders: number };
-export type AdminAffiliate = Tables<"affiliates"> & { totals: AffiliateTotals };
+export type AffiliateCodeRequest = { id: string; affiliate_id: string; old_code: string; new_code: string; created_at: string };
+export type AdminAffiliate = Tables<"affiliates"> & { totals: AffiliateTotals; introduced?: number; code_request?: AffiliateCodeRequest | null };
+export const decideAdminAffiliateCode = ({ data }: D<{ id: string; approve: boolean }>) => call<unknown>("decideAffiliateCode", data);
 export type AffiliateCommission = Tables<"affiliate_commissions">;
 export type AffiliatePayout = Tables<"affiliate_payouts">;
 export type AffiliateReportRow = { id: string; full_name: string; code: string; commission_rate: number; status: string; taps: number; orders: number; sales: number; commission: number; voided: number; paid_out: number };
@@ -138,3 +140,8 @@ export const saveAdminVoucher = ({ data }: D<VoucherInput>) => call<Tables<"vouc
 export const deleteAdminVoucher = ({ data }: D<{ id: string }>) => call<{ ok: true; archived: boolean }>("deleteVoucher", data);
 export const addAdminVoucherEmail = ({ data }: D<{ voucher_id: string; email: string }>) => call<VoucherEmail>("addVoucherEmail", data);
 export const removeAdminVoucherEmail = ({ data }: D<{ voucher_id: string; email: string }>) => call<{ ok: true }>("removeVoucherEmail", data);
+
+/* ---------- Collaborate enquiries (owner and Sales Team) ---------- */
+export type AdminEnquiry = Tables<"enquiries">;
+export const listAdminEnquiries = () => call<AdminEnquiry[]>("listEnquiries");
+export const updateAdminEnquiry = ({ data }: D<{ id: string; status: "new" | "replied" | "closed" }>) => call<AdminEnquiry>("updateEnquiry", data);

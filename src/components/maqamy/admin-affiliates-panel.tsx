@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import {
   getAffiliateMonthlyReport, listAdminAffiliateCommissions, listAdminAffiliates, payAdminAffiliate, updateAdminAffiliate,
   type AdminAffiliate, type AffiliateCommission, type AffiliatePayout, type AffiliateReport,
-} from "@/lib/admin-api";
+ decideAdminAffiliateCode } from "@/lib/admin-api";
 import { COMMISSION_LABELS, STATUS_LABELS, csvCell, monthLabel, recentMonths, type AffiliateStatus, type CommissionStatus } from "@/lib/affiliate";
 import { formatRM } from "@/lib/maqamy-products";
 
@@ -66,6 +66,21 @@ function AffiliatePeople() {
     </div>
     <p className="mt-3 max-w-3xl text-sm leading-7 text-muted-foreground">Commission starts as Pending when the customer pays, becomes Approved 14 days after the order is marked Delivered, and is Paid when you record the bank transfer. Declined or deleted orders cancel it.</p>
 
+    {affiliates.some((a) => a.code_request) ? <div className="mt-8">
+      <p className={label}>Link name requests</p>
+      <div className="mt-3 space-y-3">{affiliates.filter((a) => a.code_request).map((a) => { const r = a.code_request!; return <article key={r.id} className="animate-fade-soft flex flex-wrap items-center justify-between gap-4 border border-brand-gold/40 bg-card p-5">
+        <div>
+          <h3 className="font-display text-2xl">{a.full_name}</h3>
+          <p className="mt-1 text-sm">maqamy.co/r/<s className="text-muted-foreground">{r.old_code}</s> → <strong>maqamy.co/r/{r.new_code}</strong></p>
+          <p className="mt-1 text-xs text-muted-foreground">Asked {new Date(r.created_at).toLocaleDateString()} · current name since {new Date(a.code_set_at).toLocaleDateString()}. On approval the old link keeps working for 30 days.</p>
+        </div>
+        <div className="flex gap-2">
+          <Button variant="gold" size="sm" onClick={() => void decideAdminAffiliateCode({ data: { id: r.id, approve: true } }).then(() => { toast.success(`${a.full_name}'s link is now maqamy.co/r/${r.new_code}.`); return refresh(); }).catch((e) => toast.error(errorText(e, "Could not approve.")))}><Check /> Approve</Button>
+          <Button variant="ghost" size="sm" onClick={() => void decideAdminAffiliateCode({ data: { id: r.id, approve: false } }).then(() => { toast.success("Request declined."); return refresh(); }).catch((e) => toast.error(errorText(e, "Could not decline.")))}><X /> Decline</Button>
+        </div>
+      </article>; })}</div>
+    </div> : null}
+
     {applied.length ? <div className="mt-8">
       <p className={label}>New applications</p>
       <div className="mt-3 space-y-3">{applied.map((a) => <article key={a.id} className="animate-fade-soft border border-brand-gold/40 bg-card p-5 sm:p-6">
@@ -90,7 +105,7 @@ function AffiliatePeople() {
           <div>
             <div className="flex flex-wrap items-center gap-3"><h3 className="font-display text-2xl">{a.full_name}</h3><Pill text={STATUS_LABELS[a.status as AffiliateStatus] ?? a.status} tone={statusTone[a.status as AffiliateStatus] ?? ""} /></div>
             <p className="mt-1 text-sm text-muted-foreground">{a.email} · {a.phone} · link maqamy.co/r/{a.code} · code {a.code}</p>
-            <p className="mt-1 text-xs font-semibold uppercase tracking-[0.2em] text-brand-gold">{a.totals.orders} orders · {a.commission_rate}% commission · customers get {a.customer_discount}% off</p>
+            <p className="mt-1 text-xs font-semibold uppercase tracking-[0.2em] text-brand-gold">{a.totals.orders} orders · {a.introduced ?? 0} introduced · {a.commission_rate}% commission · customers get {a.customer_discount}% off</p>
           </div>
           <dl className="grid grid-cols-3 gap-5 text-right text-sm">
             <div><dt className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Pending</dt><dd className="mt-1 font-display text-2xl">{formatRM(a.totals.pending)}</dd></div>

@@ -61,3 +61,9 @@ describe("reports", () => {
     assert.equal(csvCell(252), "252");
   });
 });
+
+import { codeUnlockDate } from "./affiliate";
+describe("link name lock", () => {
+  it("unlocks 3 calendar months after the name was set", () => assert.equal(codeUnlockDate("2026-12-20T04:00:00Z").toISOString(), "2027-03-20T04:00:00.000Z"));
+  it("handles month ends", () => assert.equal(codeUnlockDate("2026-11-30T00:00:00Z").toISOString().slice(0, 10), "2027-02-28"));
+});

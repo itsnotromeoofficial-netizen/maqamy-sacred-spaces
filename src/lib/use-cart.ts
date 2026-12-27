@@ -4,6 +4,20 @@ import { tr } from "@/lib/i18n";
 import { collectionDisplayName } from "@/lib/maqamy-products";
 
 import { supabase } from "@/integrations/supabase/client";
+import { currentIntroducer } from "@/lib/affiliate";
+
+/**
+ * Save the affiliate who introduced this account (from their link, or a code typed
+ * at the cart). The database accepts it only once, and only for accounts under 7 days old.
+ */
+export async function claimIntroducer(userId: string) {
+  const ref = currentIntroducer();
+  if (!ref) return;
+  const done = `maqamy-introducer-done:${userId}`;
+  try { if (window.localStorage.getItem(done)) return; } catch { /* storage blocked */ }
+  const { error } = await supabase.rpc("claim_introducer", { _code: ref.code });
+  if (!error) { try { window.localStorage.setItem(done, "1"); } catch { /* storage blocked */ } }
+}
 
 export type CartItem = {
   id: string;
@@ -34,13 +48,13 @@ export function useCart() {
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
       setUserEmail(data.user?.email ?? null);
-      if (data.user) void loadCart(data.user.id);
+      if (data.user) { void loadCart(data.user.id); void claimIntroducer(data.user.id); }
       setLoading(false);
     });
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       setUserEmail(session?.user.email ?? null);
-      if (session?.user) void loadCart(session.user.id);
+      if (session?.user) { void loadCart(session.user.id); if (event === "SIGNED_IN") void claimIntroducer(session.user.id); }
       else setCart([]);
     });
     return () => listener.subscription.unsubscribe();

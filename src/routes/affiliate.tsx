@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
-import { COMMISSION_LABELS, RELEASE_DAYS, REF_DAYS, monthLabel, normaliseCode, recentMonths, validCode, type CommissionStatus } from "@/lib/affiliate";
+import { COMMISSION_LABELS, INTRODUCER_MONTHS, RELEASE_DAYS, REF_DAYS, codeUnlockDate, monthLabel, normaliseCode, recentMonths, validCode, type CommissionStatus } from "@/lib/affiliate";
 import { tr, useLang } from "@/lib/i18n";
 import { formatRM } from "@/lib/maqamy-products";
 import { useCart } from "@/lib/use-cart";
@@ -224,6 +224,8 @@ function Overview({ me, commissions, onTab }: { me: Affiliate; commissions: Comm
         <p className="mt-2 text-sm text-brand-forest/75">{t("of what the customer pays for the items. Paid monthly by bank transfer.", "daripada bayaran pelanggan bagi barangan. Dibayar bulanan melalui pindahan bank.")}</p>
       </div>
     </div>
+    <HowItWorks me={me} />
+    <LinkName me={me} />
     <div className="grid gap-3 sm:grid-cols-3">
       <Stat title={t("Pending", "Belum selesai")} value={formatRM(total.pending)} note={t(`Released ${RELEASE_DAYS} days after delivery`, `Dilepaskan ${RELEASE_DAYS} hari selepas penghantaran`)} />
       <Stat title={t("Approved", "Diluluskan")} value={formatRM(total.approved)} note={t("In your next payout", "Dalam bayaran seterusnya")} />
@@ -236,6 +238,83 @@ function Overview({ me, commissions, onTab }: { me: Affiliate; commissions: Comm
       </div>
       <OrdersTable commissions={commissions?.slice(0, 5) ?? null} />
     </div>
+    <Introduced />
+  </div>;
+}
+
+function HowItWorks({ me }: { me: Affiliate }) {
+  const { t } = useLang();
+  const steps = [
+    [t("Share your link", "Kongsi pautan anda"), t(`Friends who tap it, or type ${me.code} at the cart, get ${me.customer_discount}% off.`, `Rakan yang menekannya, atau menaip ${me.code} di troli, mendapat diskaun ${me.customer_discount}%.`)],
+    [t("They register", "Mereka mendaftar"), t("A new MAQAMY account made through your link notes you as its introducer.", "Akaun MAQAMY baharu yang dibuat melalui pautan anda mencatat anda sebagai pengenal.")],
+    [t("They order", "Mereka membuat pesanan"), t(`You earn ${me.commission_rate}% of what they pay, on their orders for ${INTRODUCER_MONTHS} months after registering. It is approved ${RELEASE_DAYS} days after delivery.`, `Anda menerima ${me.commission_rate}% daripada bayaran mereka, bagi pesanan dalam ${INTRODUCER_MONTHS} bulan selepas mendaftar. Ia diluluskan ${RELEASE_DAYS} hari selepas penghantaran.`)],
+    [t("You get paid", "Anda dibayar"), t("Approved commission is transferred to your bank every month.", "Komisen yang diluluskan dipindahkan ke bank anda setiap bulan.")],
+  ];
+  return <div className="bg-brand-cream p-6 text-brand-forest sm:p-7">
+    <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#7a5d1c]">{t("How it works", "Cara ia berfungsi")}</p>
+    <ol className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{steps.map(([title, body], i) => <li key={title} className="flex gap-4">
+      <span className="flex size-10 shrink-0 items-center justify-center border border-[#b8913a] font-display text-xl text-[#7a5d1c]">{i + 1}</span>
+      <div><p className="font-semibold">{title}</p><p className="mt-1 text-sm leading-6 text-brand-forest/75">{body}</p></div>
+    </li>)}</ol>
+  </div>;
+}
+
+type CodeRequest = Tables<"affiliate_code_requests">;
+
+function LinkName({ me }: { me: Affiliate }) {
+  const { t } = useLang();
+  const [pending, setPending] = useState<CodeRequest | null | undefined>(undefined);
+  const [draft, setDraft] = useState("");
+  const [busy, setBusy] = useState(false);
+  const unlock = codeUnlockDate(me.code_set_at);
+  const locked = Date.now() < unlock.getTime();
+  const unlockText = unlock.toLocaleDateString("en-MY", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kuala_Lumpur" });
+  const setText = new Date(me.code_set_at).toLocaleDateString("en-MY", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kuala_Lumpur" });
+  useEffect(() => {
+    void supabase.from("affiliate_code_requests").select("*").eq("status", "pending").maybeSingle().then(({ data }) => setPending(data ?? null));
+  }, [me.code]);
+  const request = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const code = normaliseCode(draft);
+    if (!validCode(code)) { toast.error(tr("Use 3 to 16 letters or numbers.", "Gunakan 3 hingga 16 huruf atau nombor.")); return; }
+    setBusy(true);
+    const { data, error } = await supabase.rpc("affiliate_request_code", { _code: code });
+    setBusy(false);
+    if (error) { toast.error(error.message); return; }
+    setPending(data); setDraft("");
+    toast.success(tr("Request sent. MAQAMY will review it.", "Permintaan dihantar. MAQAMY akan menyemaknya."));
+  };
+  return <div className={cardClass}>
+    <p className={goldLabel}>{t("Link name", "Nama pautan")}</p>
+    {pending ? <p role="status" className="mt-3 bg-[#4a3d18] p-3 text-sm leading-6 text-[#f0dca4]">{t(`Waiting for MAQAMY approval: maqamy.co/r/${pending.new_code}. Your current link keeps working until it is approved.`, `Menunggu kelulusan MAQAMY: maqamy.co/r/${pending.new_code}. Pautan semasa anda terus berfungsi sehingga diluluskan.`)}</p>
+      : locked ? <p className="type-body mt-3 text-sm leading-7 text-brand-cream/75">{t(`You chose ${me.code} on ${setText}. It stays for 3 months. You can ask to change it from ${unlockText}; any change needs MAQAMY approval.`, `Anda memilih ${me.code} pada ${setText}. Ia kekal selama 3 bulan. Anda boleh meminta tukar mulai ${unlockText}; sebarang perubahan memerlukan kelulusan MAQAMY.`)}</p>
+      : pending === undefined ? null : <form onSubmit={(e) => void request(e)} className="mt-3 flex flex-wrap items-center gap-2">
+        <label htmlFor="new-link-name" className="text-sm text-brand-cream/75">maqamy.co/r/</label>
+        <Input id="new-link-name" value={draft} onChange={(e) => setDraft(normaliseCode(e.target.value))} placeholder="NEWNAME" className="h-11 min-w-40 flex-1 border-brand-cream/20 bg-brand-forest uppercase tracking-[0.15em] text-brand-cream" />
+        <Button type="submit" variant="cream" className="h-11" disabled={busy || !draft}>{t("Request change", "Minta tukar")}</Button>
+        <p className="w-full text-xs text-brand-cream/60">{t("The new name works once MAQAMY approves it. Your old link keeps working for 30 days after that.", "Nama baharu berfungsi setelah MAQAMY meluluskannya. Pautan lama terus berfungsi selama 30 hari selepas itu.")}</p>
+      </form>}
+  </div>;
+}
+
+type IntroducedRow = { member: string; joined: string; orders: number; commission: number; credited_until: string };
+
+function Introduced() {
+  const { t } = useLang();
+  const [rows, setRows] = useState<IntroducedRow[] | null>(null);
+  useEffect(() => { void supabase.rpc("affiliate_introduced").then(({ data }) => setRows((data as IntroducedRow[] | null) ?? [])); }, []);
+  const day = (iso: string) => new Date(iso).toLocaleDateString("en-MY", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kuala_Lumpur" });
+  return <div>
+    <div className="flex flex-wrap items-end justify-between gap-3">
+      <h2 className="font-display text-3xl font-light">{t("People you introduced", "Orang yang anda perkenalkan")}{rows ? ` · ${rows.length}` : ""}</h2>
+    </div>
+    <p className="mt-1 text-xs text-brand-cream/60">{t("For privacy you see a first name and initial only.", "Demi privasi anda hanya melihat nama pertama dan inisial.")}</p>
+    {!rows ? <Spinner /> : !rows.length ? <p className="mt-4 border border-dashed border-brand-cream/25 py-10 text-center text-sm text-brand-cream/65">{t("Nobody yet. New accounts made through your link appear here.", "Belum ada. Akaun baharu melalui pautan anda akan dipaparkan di sini.")}</p> : <div className="mt-4 overflow-x-auto border border-brand-cream/15">
+      <table className="w-full min-w-[600px] text-left text-sm">
+        <thead><tr className="bg-brand-forest-soft text-[10px] uppercase tracking-[0.2em] text-brand-gold-soft"><th scope="col" className="px-4 py-3">{t("Member", "Ahli")}</th><th scope="col" className="px-4 py-3">{t("Joined", "Menyertai")}</th><th scope="col" className="px-4 py-3">{t("Orders", "Pesanan")}</th><th scope="col" className="px-4 py-3">{t("Your commission", "Komisen anda")}</th><th scope="col" className="px-4 py-3">{t("Credited until", "Dikreditkan sehingga")}</th></tr></thead>
+        <tbody>{rows.map((r, i) => <tr key={i} className="border-t border-brand-cream/10"><td className="px-4 py-3">{r.member}</td><td className="px-4 py-3">{day(r.joined)}</td><td className="px-4 py-3">{r.orders || <span className="text-brand-cream/55">{t("No orders yet", "Belum ada pesanan")}</span>}</td><td className="px-4 py-3">{r.commission ? formatRM(r.commission) : "—"}</td><td className="px-4 py-3">{day(r.credited_until)}</td></tr>)}</tbody>
+      </table>
+    </div>}
   </div>;
 }
 

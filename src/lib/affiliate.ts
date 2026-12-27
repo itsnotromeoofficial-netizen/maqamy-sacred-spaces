@@ -5,6 +5,10 @@
 
 export const AFFILIATE_REF_KEY = "maqamy-affiliate-ref";
 export const AFFILIATE_TAP_KEY = "maqamy-affiliate-tap";
+/** Introducer for a new account: from a link or typed at sign-up. Kept separately so a voucher does not erase it. */
+export const INTRODUCER_KEY = "maqamy-introducer";
+export const INTRODUCER_MONTHS = 12;
+export const CODE_LOCK_MONTHS = 3;
 export const REF_DAYS = 30;
 export const RELEASE_DAYS = 14;
 
@@ -54,6 +58,25 @@ export function readRef(raw: string | null, now = Date.now()): StoredRef | null 
 
 export function rememberRef(code: string, now = Date.now()) {
   try { window.localStorage.setItem(AFFILIATE_REF_KEY, JSON.stringify({ code: normaliseCode(code), at: now })); } catch { /* storage blocked */ }
+  rememberIntroducer(code, now);
+}
+export function rememberIntroducer(code: string, now = Date.now()) {
+  try { window.localStorage.setItem(INTRODUCER_KEY, JSON.stringify({ code: normaliseCode(code), at: now })); } catch { /* storage blocked */ }
+}
+export function currentIntroducer(): StoredRef | null {
+  try { return readRef(window.localStorage.getItem(INTRODUCER_KEY)); } catch { return null; }
+}
+export function forgetIntroducer() {
+  try { window.localStorage.removeItem(INTRODUCER_KEY); } catch { /* storage blocked */ }
+}
+
+/** The date a link name can be changed: 3 months after it was set (calendar months). */
+export function codeUnlockDate(codeSetAt: string): Date {
+  // Same as Postgres "+ interval '3 months'": the day is clamped to the target month's last day.
+  const d = new Date(codeSetAt);
+  const y = d.getUTCFullYear(), m = d.getUTCMonth() + CODE_LOCK_MONTHS;
+  const lastDay = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m, Math.min(d.getUTCDate(), lastDay), d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds(), d.getUTCMilliseconds()));
 }
 export function currentRef(): StoredRef | null {
   try { return readRef(window.localStorage.getItem(AFFILIATE_REF_KEY)); } catch { return null; }

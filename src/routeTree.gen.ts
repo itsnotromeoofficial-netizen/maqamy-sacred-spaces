@@ -14,6 +14,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AffiliateRouteImport } from './routes/affiliate'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CartRouteImport } from './routes/cart'
+import { Route as CollaborateRouteImport } from './routes/collaborate'
 import { Route as CollectionsRouteImport } from './routes/collections'
 import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -53,6 +54,11 @@ const AuthRoute = AuthRouteImport.update({
 const CartRoute = CartRouteImport.update({
   id: '/cart',
   path: '/cart',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CollaborateRoute = CollaborateRouteImport.update({
+  id: '/collaborate',
+  path: '/collaborate',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CollectionsRoute = CollectionsRouteImport.update({
@@ -139,6 +145,7 @@ export interface FileRoutesByFullPath {
   '/affiliate': typeof AffiliateRoute
   '/auth': typeof AuthRoute
   '/cart': typeof CartRoute
+  '/collaborate': typeof CollaborateRoute
   '/collections': typeof CollectionsRoute
   '/orders': typeof OrdersRoute
   '/privacy': typeof PrivacyRoute
@@ -161,6 +168,7 @@ export interface FileRoutesByTo {
   '/affiliate': typeof AffiliateRoute
   '/auth': typeof AuthRoute
   '/cart': typeof CartRoute
+  '/collaborate': typeof CollaborateRoute
   '/collections': typeof CollectionsRoute
   '/orders': typeof OrdersRoute
   '/privacy': typeof PrivacyRoute
@@ -184,6 +192,7 @@ export interface FileRoutesById {
   '/affiliate': typeof AffiliateRoute
   '/auth': typeof AuthRoute
   '/cart': typeof CartRoute
+  '/collaborate': typeof CollaborateRoute
   '/collections': typeof CollectionsRoute
   '/orders': typeof OrdersRoute
   '/privacy': typeof PrivacyRoute
@@ -208,6 +217,7 @@ export interface FileRouteTypes {
     | '/affiliate'
     | '/auth'
     | '/cart'
+    | '/collaborate'
     | '/collections'
     | '/orders'
     | '/privacy'
@@ -230,6 +240,7 @@ export interface FileRouteTypes {
     | '/affiliate'
     | '/auth'
     | '/cart'
+    | '/collaborate'
     | '/collections'
     | '/orders'
     | '/privacy'
@@ -252,6 +263,7 @@ export interface FileRouteTypes {
     | '/affiliate'
     | '/auth'
     | '/cart'
+    | '/collaborate'
     | '/collections'
     | '/orders'
     | '/privacy'
@@ -275,6 +287,7 @@ export interface RootRouteChildren {
   AffiliateRoute: typeof AffiliateRoute
   AuthRoute: typeof AuthRoute
   CartRoute: typeof CartRoute
+  CollaborateRoute: typeof CollaborateRoute
   CollectionsRoute: typeof CollectionsRoute
   OrdersRoute: typeof OrdersRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -327,6 +340,13 @@ declare module '@tanstack/react-router' {
       path: '/cart'
       fullPath: '/cart'
       preLoaderRoute: typeof CartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/collaborate': {
+      id: '/collaborate'
+      path: '/collaborate'
+      fullPath: '/collaborate'
+      preLoaderRoute: typeof CollaborateRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/collections': {
@@ -443,6 +463,7 @@ const rootRouteChildren: RootRouteChildren = {
   AffiliateRoute: AffiliateRoute,
   AuthRoute: AuthRoute,
   CartRoute: CartRoute,
+  CollaborateRoute: CollaborateRoute,
   CollectionsRoute: CollectionsRoute,
   OrdersRoute: OrdersRoute,
   PrivacyRoute: PrivacyRoute,
