@@ -153,6 +153,7 @@ function OrdersPanel({ session }: { session: AdminSession }) {
               <p className="mt-1 text-sm text-muted-foreground">{order.customer_email} · {order.customer_phone}</p>
               <p className="text-sm text-muted-foreground">{order.customer_address}</p>
               {order.assigned_username ? <p className="mt-2 text-xs font-semibold uppercase tracking-[0.2em] text-brand-gold">Delivery: {order.assigned_username}</p> : null}
+              {order.affiliate ? <p className="mt-2 inline-flex flex-wrap items-center gap-x-2 border border-brand-gold/40 bg-brand-gold/10 px-3 py-1.5 text-xs"><span className="font-semibold uppercase tracking-[0.2em] text-brand-gold">Affiliate</span><span className="font-semibold">{order.affiliate.name}</span><span>· {order.affiliate.code}</span><span className="text-muted-foreground">· {order.affiliate.email}</span></p> : order.affiliate_code ? <p className="mt-2 text-xs font-semibold uppercase tracking-[0.2em] text-brand-gold">Affiliate: {order.affiliate_code}</p> : null}
             </div>
             <div className="text-right">
               <StatusPill status={order.status as OrderStatus} />

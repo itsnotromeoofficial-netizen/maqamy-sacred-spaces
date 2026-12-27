@@ -83,7 +83,7 @@ export const saveAdminProduct = ({ data }: D<Record<string, unknown>>) => call<P
 export const adjustAdminStock = ({ data }: D<{ id: string; change: number }>) => call<{ stock: number }>("adjustStock", data);
 export const setAdminStock = ({ data }: D<{ id: string; stock: number }>) => call<{ stock: number }>("setStock", data);
 export const deleteAdminProduct = ({ data }: D<{ id: string }>) => call("deleteProduct", data);
-export type AdminOrder = Order & { assigned_username: string | null };
+export type AdminOrder = Order & { assigned_username: string | null; affiliate?: { name: string; code: string; email: string } | null };
 export const listAdminOrders = () => call<AdminOrder[]>("listOrders");
 export const updateOrderStatus = ({ data }: D<{ id: string; status: OrderStatus }>) => call("updateOrderStatus", data);
 export type DeliveryMember = { id: string; username: string };

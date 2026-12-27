@@ -407,7 +407,19 @@ export const actions: Record<string, Handler> = {
       const { data: accs } = await client.from("admin_accounts").select("id, username").in("id", ids);
       for (const a of accs ?? []) names.set(a.id, a.username);
     }
-    return (data ?? []).map((o) => ({ ...o, assigned_username: o.assigned_to ? (names.get(o.assigned_to) ?? null) : null }));
+    // Affiliate who introduced the order: owner and Sales Team only (Delivery does not need it).
+    const affiliates = new Map<string, { name: string; code: string; email: string }>();
+    const affIds = c.master || c.team === "Sales Team" ? ([...new Set((data ?? []).map((o) => o.affiliate_id).filter(Boolean))] as string[]) : [];
+    if (affIds.length) {
+      const { data: affs, error: affError } = await client.from("affiliates").select("id, full_name, code, email").in("id", affIds);
+      if (affError && !missingSchema(affError)) throw new AdminError("Orders could not be loaded");
+      for (const a of affs ?? []) affiliates.set(a.id, { name: a.full_name, code: a.code, email: a.email });
+    }
+    return (data ?? []).map((o) => ({
+      ...o,
+      assigned_username: o.assigned_to ? (names.get(o.assigned_to) ?? null) : null,
+      affiliate: o.affiliate_id ? (affiliates.get(o.affiliate_id) ?? null) : null,
+    }));
   },
 
   listDeliveryTeam: async () => {
