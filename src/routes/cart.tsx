@@ -14,6 +14,7 @@ import { collectionDisplayName, formatRM } from "@/lib/maqamy-products";
 import { getStripeEnvironment } from "@/lib/stripe";
 import { useCart } from "@/lib/use-cart";
 import { requestCheckout } from "@/lib/checkout-api";
+import { currentRef, discountFor, forgetRef, normaliseCode, rememberRef, validCode } from "@/lib/affiliate";
 import { tr, trWord, useLang } from "@/lib/i18n";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -45,6 +46,7 @@ function CartPage() {
   const [placed, setPlaced] = useState<string | null>(returnedPayment === "retry" ? returnedOrder ?? null : null);
   const [checkoutSecret, setCheckoutSecret] = useState<string | null>(null);
   const [paymentError, setPaymentError] = useState<string | null>(null);
+  const affiliate = useAffiliateCode();
 
   const placeOrder = async () => {
     setPlacing(true);
@@ -60,6 +62,11 @@ function CartPage() {
         if (error || typeof data !== "string") throw new Error(error?.message ?? t("Your order could not be placed. Please try again.", "Pesanan anda tidak dapat dibuat. Sila cuba lagi."));
         orderNumber = data;
         setPlaced(orderNumber);
+        // Attach the affiliate code before payment starts; the server checks it again.
+        if (affiliate.applied) {
+          const attached = await supabase.rpc("attach_affiliate_to_order", { _order_number: orderNumber, _code: affiliate.applied.code });
+          if (attached.error) toast.error(attached.error.message || t("The affiliate code could not be used. Your order continues without it.", "Kod affiliate tidak dapat digunakan. Pesanan anda diteruskan tanpanya."));
+        }
       }
       const secret = await requestCheckout({
         orderNumber,
@@ -124,7 +131,9 @@ function CartPage() {
               </div>
               <aside className="border border-brand-gold/30 bg-brand-forest p-6 text-brand-cream lg:sticky lg:top-8">
                 <p className="type-label text-xs font-semibold uppercase tracking-[0.2em] text-brand-gold-soft">{t("Summary", "Ringkasan")}</p>
-                <div className="mt-8 flex items-baseline justify-between border-b border-brand-cream/20 pb-6"><span className="type-body text-sm">{t("Estimated total", "Anggaran jumlah")}</span><strong className="font-display text-4xl type-price">{formatRM(total)}+</strong></div>
+                <AffiliateCodeBox state={affiliate} total={total} />
+                {affiliate.applied ? <div className="mt-6 flex items-baseline justify-between text-sm text-brand-gold-soft"><span>{t(`Affiliate ${affiliate.applied.code} (−${affiliate.applied.percent}%)`, `Affiliate ${affiliate.applied.code} (−${affiliate.applied.percent}%)`)}</span><span>− {formatRM(affiliate.applied ? discountFor(total, affiliate.applied.percent) : 0)}</span></div> : null}
+                <div className="mt-8 flex items-baseline justify-between border-b border-brand-cream/20 pb-6"><span className="type-body text-sm">{t("Estimated total", "Anggaran jumlah")}</span><strong className="font-display text-4xl type-price">{formatRM(total - (affiliate.applied ? discountFor(total, affiliate.applied.percent) : 0))}+</strong></div>
                 <p className="type-body mt-5 text-xs leading-6 text-brand-cream/70">{t("You will receive an order number instantly, then complete payment securely on this page. Our team reviews every order before it is prepared.", "Anda akan menerima nombor pesanan serta-merta, kemudian lengkapkan pembayaran dengan selamat di halaman ini. Pasukan kami menyemak setiap pesanan sebelum ia disediakan.")}</p>
                 <DeliveryDetailsForm details={details} />
                 {paymentError ? <p role="alert" className="mt-4 text-sm text-brand-cream">{paymentError}</p> : null}
@@ -215,4 +224,57 @@ function DeliveryDetailsForm({ details }: { details: ReturnType<typeof useDelive
       <p className="text-[11px] leading-5 text-brand-cream/60">{t("Saved to your account for next time.", "Disimpan dalam akaun anda untuk kali seterusnya.")}</p>
     </div>
   );
+}
+
+/* ---------- Affiliate code (from a maqamy.co/r/CODE link or typed) ---------- */
+
+type AppliedCode = { code: string; percent: number };
+
+function useAffiliateCode() {
+  const [input, setInput] = useState("");
+  const [applied, setApplied] = useState<AppliedCode | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [checking, setChecking] = useState(false);
+
+  const check = async (raw: string, quiet = false) => {
+    const code = normaliseCode(raw);
+    if (!validCode(code)) { if (!quiet) setError(tr("Enter a valid code.", "Masukkan kod yang sah.")); return; }
+    setChecking(true); setError(null);
+    const { data, error: rpcError } = await supabase.rpc("affiliate_public", { _code: code });
+    setChecking(false);
+    const row = Array.isArray(data) ? data[0] : null;
+    if (rpcError || !row) {
+      setApplied(null);
+      if (!quiet) setError(tr("That code is not valid.", "Kod itu tidak sah."));
+      else forgetRef();
+      return;
+    }
+    setApplied({ code: row.code, percent: Number(row.customer_discount) });
+    setInput(row.code);
+    rememberRef(row.code);
+  };
+
+  useEffect(() => {
+    const ref = currentRef();
+    if (ref) { setInput(ref.code); void check(ref.code, true); }
+  }, []);
+
+  const remove = () => { setApplied(null); setInput(""); setError(null); forgetRef(); };
+  return { input, setInput, applied, error, checking, check, remove };
+}
+
+function AffiliateCodeBox({ state, total }: { state: ReturnType<typeof useAffiliateCode>; total: number }) {
+  const { t } = useLang();
+  if (state.applied) return <div className="mt-6 border border-brand-gold/40 px-4 py-3 text-xs leading-6 text-brand-cream/85">
+    <span className="text-brand-gold-soft">{state.applied.code}</span> {t(`applied · ${state.applied.percent}% off, you save ${formatRM(discountFor(total, state.applied.percent))}.`, `digunakan · diskaun ${state.applied.percent}%, jimat ${formatRM(discountFor(total, state.applied.percent))}.`)}
+    <button type="button" onClick={state.remove} className="ml-2 min-h-8 underline underline-offset-4 hover:text-brand-gold-soft">{t("Remove", "Buang")}</button>
+  </div>;
+  return <form className="mt-6" onSubmit={(e) => { e.preventDefault(); void state.check(state.input); }}>
+    <label htmlFor="affiliate-code" className="type-label text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-gold-soft">{t("Affiliate code", "Kod affiliate")}</label>
+    <div className="mt-2 flex gap-2">
+      <Input id="affiliate-code" value={state.input} onChange={(e) => state.setInput(normaliseCode(e.target.value))} placeholder="AINA10" autoComplete="off" className="border-brand-cream/25 bg-transparent uppercase tracking-[0.15em] text-brand-cream placeholder:text-brand-cream/40" />
+      <Button type="submit" variant="cream" size="sm" className="h-10" disabled={state.checking || !state.input}>{state.checking ? "…" : t("Apply", "Guna")}</Button>
+    </div>
+    {state.error ? <p role="alert" className="mt-2 text-xs text-brand-cream">{state.error}</p> : null}
+  </form>;
 }

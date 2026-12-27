@@ -84,7 +84,7 @@ function OrderCard({ order }: { order: Tables<"orders"> }) {
           <p className="type-body mt-1 text-sm text-muted-foreground">{t("Placed", "Dibuat")} {new Date(order.created_at).toLocaleString(lang === "ms" ? "ms-MY" : "en-MY")}</p>
         </div>
         <div className="text-right">
-          <p className="font-display text-3xl type-price">{formatRM(order.total)}</p>
+          <p className="font-display text-3xl type-price">{formatRM(order.total - (order.discount_amount ?? 0))}</p>
           {canInvoice ? <Button variant="ghost" size="sm" className="mt-2" onClick={() => void toggleInvoice()}>{showInvoice ? t("Hide invoice", "Sembunyi invois") : t("View invoice", "Lihat invois")}</Button> : null}
           {order.payment_status !== "paid" && status !== "rejected" ? <Button asChild variant="gold" size="sm" className="mt-2 ml-2"><Link to="/cart" search={{ order: order.order_number, payment: "retry" }}>{t("Pay now", "Bayar sekarang")} <ArrowRight /></Link></Button> : null}
         </div>

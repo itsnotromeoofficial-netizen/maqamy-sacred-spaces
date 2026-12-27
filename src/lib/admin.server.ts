@@ -78,9 +78,9 @@ export async function currentAdminClaims(claims: Claims): Promise<Claims | null>
 }
 
 export async function runAdminAction(action: string, input: unknown, claims: Claims) {
-  if (!Object.hasOwn(actions, action)) throw new AdminError("Unknown action.");
+  if (!Object.hasOwn(actions, action) && !Object.hasOwn(affiliateActions, action)) throw new AdminError("Unknown action.");
   if (!canAdminPerform(action, claims)) throw new AdminError("Your team does not have permission for this action.", 403);
-  const handler = actions[action];
+  const handler = Object.hasOwn(actions, action) ? actions[action] : affiliateActions[action];
   if (!handler) throw new AdminError("Unknown action.");
   return handler(input, claims);
 }
@@ -155,6 +155,113 @@ const idOnly = z.object({ id: z.string().uuid() });
 type Handler = (input: unknown, c: Claims) => Promise<unknown>;
 
 const master = (c: Claims) => { if (!c.master) throw new AdminError("Only the owner account can manage admins.", 403); };
+
+async function voidCommission(client: Awaited<ReturnType<typeof db>>, orderId: string, reason: string) {
+  const { error } = await client.from("affiliate_commissions").update({ status: "void", void_reason: reason }).eq("order_id", orderId).in("status", ["pending", "approved"]);
+  if (error) throw new AdminError("The affiliate commission for this order could not be cancelled.");
+}
+
+const affiliateUpdate = z.object({
+  id: z.string().uuid(),
+  status: z.enum(["applied", "active", "paused", "rejected"]).optional(),
+  commission_rate: z.number().min(0).max(50).optional(),
+  customer_discount: z.number().min(0).max(50).optional(),
+  admin_note: z.string().max(500).optional(),
+});
+const monthInput = z.object({ month: z.string().regex(/^\d{4}-\d{2}-01$/) });
+
+export const affiliateActions: Record<string, Handler> = {
+  listAffiliates: async (_i, c) => {
+    master(c);
+    const client = await db();
+    await client.rpc("affiliate_release_due");
+    const [{ data: affs, error }, { data: comms, error: cErr }] = await Promise.all([
+      client.from("affiliates").select("*").order("created_at", { ascending: false }).limit(1000),
+      client.from("affiliate_commissions").select("affiliate_id, status, amount").limit(20000),
+    ]);
+    if (error || cErr) throw new AdminError("Affiliates could not be loaded");
+    const sums = new Map<string, { pending: number; approved: number; paid: number; orders: number }>();
+    for (const row of comms ?? []) {
+      const s = sums.get(row.affiliate_id) ?? { pending: 0, approved: 0, paid: 0, orders: 0 };
+      if (row.status !== "void") s.orders += 1;
+      if (row.status === "pending" || row.status === "approved" || row.status === "paid") s[row.status] += row.amount;
+      sums.set(row.affiliate_id, s);
+    }
+    return (affs ?? []).map((a) => ({ ...a, totals: sums.get(a.id) ?? { pending: 0, approved: 0, paid: 0, orders: 0 } }));
+  },
+  updateAffiliate: async (input, c) => {
+    master(c);
+    const { id, ...values } = affiliateUpdate.parse(input);
+    const client = await db();
+    const { data: current } = await client.from("affiliates").select("status").eq("id", id).maybeSingle();
+    if (!current) throw new AdminError("Affiliate not found.", 404);
+    const approving = values.status === "active" && current.status === "applied";
+    const changes = Object.fromEntries(Object.entries(values).filter(([, v]) => v !== undefined)) as { [K in keyof typeof values]?: NonNullable<(typeof values)[K]> };
+    const { data, error } = await client.from("affiliates").update({
+      ...changes, updated_at: new Date().toISOString(),
+      ...(approving ? { approved_at: new Date().toISOString(), approved_by: c.u } : {}),
+    }).eq("id", id).select().single();
+    if (error) throw new AdminError("Affiliate could not be updated.");
+    return data;
+  },
+  listAffiliateCommissions: async (input, c) => {
+    master(c);
+    const { id } = idOnly.parse(input);
+    const client = await db();
+    await client.rpc("affiliate_release_due");
+    const [{ data: comms, error }, { data: payouts, error: pErr }] = await Promise.all([
+      client.from("affiliate_commissions").select("*").eq("affiliate_id", id).order("created_at", { ascending: false }).limit(500),
+      client.from("affiliate_payouts").select("*").eq("affiliate_id", id).order("paid_at", { ascending: false }).limit(200),
+    ]);
+    if (error || pErr) throw new AdminError("Commissions could not be loaded");
+    return { commissions: comms ?? [], payouts: payouts ?? [] };
+  },
+  payAffiliate: async (input, c) => {
+    master(c);
+    const d = z.object({ id: z.string().uuid(), reference: z.string().trim().min(1, "Add the bank transfer reference.").max(120) }).parse(input);
+    const { data, error } = await (await db()).rpc("affiliate_record_payout", { _affiliate: d.id, _reference: d.reference, _by: c.u });
+    if (error) throw new AdminError(error.message.includes("Nothing approved") ? "Nothing approved to pay yet." : "Payout could not be recorded.");
+    return data;
+  },
+  affiliateMonthlyReport: async (input, c) => {
+    master(c);
+    const { month } = monthInput.parse(input);
+    const { monthRange } = await import("./affiliate");
+    const { start, end } = monthRange(month);
+    const client = await db();
+    await client.rpc("affiliate_release_due");
+    const [affs, comms, clicks, payouts, orders] = await Promise.all([
+      client.from("affiliates").select("id, full_name, code, commission_rate, status").limit(1000),
+      client.from("affiliate_commissions").select("affiliate_id, base_amount, amount, status").gte("created_at", start).lt("created_at", end).limit(20000),
+      client.from("affiliate_clicks").select("affiliate_id").gte("created_at", start).lt("created_at", end).limit(100000),
+      client.from("affiliate_payouts").select("affiliate_id, amount").gte("paid_at", start).lt("paid_at", end).limit(5000),
+      client.from("orders").select("total, discount_amount, affiliate_id").eq("payment_status", "paid").gte("created_at", start).lt("created_at", end).limit(20000),
+    ]);
+    if (affs.error || comms.error || clicks.error || payouts.error || orders.error) throw new AdminError("The monthly report could not be loaded");
+    const rows = new Map((affs.data ?? []).map((a) => [a.id, { ...a, taps: 0, orders: 0, sales: 0, commission: 0, voided: 0, paid_out: 0 }]));
+    for (const k of clicks.data ?? []) { const r = rows.get(k.affiliate_id); if (r) r.taps += 1; }
+    for (const m of comms.data ?? []) {
+      const r = rows.get(m.affiliate_id); if (!r) continue;
+      if (m.status === "void") { r.voided += 1; continue; }
+      r.orders += 1; r.sales += m.base_amount; r.commission += m.amount;
+    }
+    for (const p of payouts.data ?? []) { const r = rows.get(p.affiliate_id); if (r) r.paid_out += p.amount; }
+    const paid = orders.data ?? [];
+    const storeSales = paid.reduce((n, o) => n + o.total - (o.discount_amount ?? 0), 0);
+    const affiliateSales = paid.filter((o) => o.affiliate_id).reduce((n, o) => n + o.total - (o.discount_amount ?? 0), 0);
+    const discounts = paid.reduce((n, o) => n + (o.discount_amount ?? 0), 0);
+    const list = [...rows.values()].filter((r) => r.taps || r.orders || r.voided || r.paid_out).sort((a, b) => b.sales - a.sales);
+    return {
+      month, rows: list,
+      totals: {
+        store_orders: paid.length, store_sales: storeSales, affiliate_orders: paid.filter((o) => o.affiliate_id).length,
+        affiliate_sales: affiliateSales, discounts,
+        commission: list.reduce((n, r) => n + r.commission, 0), paid_out: list.reduce((n, r) => n + r.paid_out, 0),
+        taps: list.reduce((n, r) => n + r.taps, 0),
+      },
+    };
+  },
+};
 
 export const actions: Record<string, Handler> = {
   getTypography: async (_input, c) => {
@@ -253,7 +360,7 @@ export const actions: Record<string, Handler> = {
       invoice_number: order.order_number, order_id: order.id, order_number: order.order_number, user_id: order.user_id,
       customer_name: order.customer_name, customer_email: order.customer_email,
       customer_phone: order.customer_phone, customer_address: order.customer_address,
-      items: order.items, total: order.total,
+      items: order.items, total: order.total - (order.discount_amount ?? 0),
     }).select("invoice_number").single();
     if (inv.error) throw new AdminError("Order approved, but the invoice could not be created.");
     return { ok: true, invoice_number: inv.data.invoice_number, assigned_to: courier.username };
@@ -273,8 +380,10 @@ export const actions: Record<string, Handler> = {
     } else if (order.status === "pending" && d.status === "approved") {
       throw new AdminError("Use Approve and assign a Delivery Team member instead.", 400);
     }
-    const u = await client.from("orders").update({ status: d.status }).eq("id", d.id);
+    const u = await client.from("orders").update({ status: d.status, ...(d.status === "delivered" ? { delivered_at: new Date().toISOString() } : {}) }).eq("id", d.id);
     if (u.error) throw new AdminError("Order could not be updated.");
+    // A declined order earns no commission.
+    if (d.status === "rejected") await voidCommission(client, d.id, "Order declined");
     return { ok: true };
   },
 
@@ -285,6 +394,7 @@ export const actions: Record<string, Handler> = {
     const { data: order, error } = await client.from("orders").select("id, status").eq("id", id).maybeSingle();
     if (error || !order) throw new AdminError("Order not found.", 404);
     if (order.status === "pending") throw new AdminError("Approve or decline this order before deleting it.", 409);
+    await voidCommission(client, id, "Order deleted");
     await client.from("invoices").delete().eq("order_id", id);
     const del = await client.from("orders").delete().eq("id", id);
     if (del.error) throw new AdminError("Order could not be deleted.");

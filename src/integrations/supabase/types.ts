@@ -14,6 +14,168 @@ export type Database = {
   }
   public: {
     Tables: {
+      affiliate_clicks: {
+        Row: {
+          affiliate_id: string
+          created_at: string
+          id: number
+        }
+        Insert: {
+          affiliate_id: string
+          created_at?: string
+          id?: number
+        }
+        Update: {
+          affiliate_id?: string
+          created_at?: string
+          id?: number
+        }
+        Relationships: []
+      }
+      affiliate_commissions: {
+        Row: {
+          affiliate_id: string
+          amount: number
+          approved_at: string | null
+          base_amount: number
+          created_at: string
+          id: string
+          item_summary: string
+          order_id: string | null
+          order_number: string
+          paid_at: string | null
+          payout_id: string | null
+          rate: number
+          status: string
+          void_reason: string | null
+        }
+        Insert: {
+          affiliate_id: string
+          amount: number
+          approved_at?: string | null
+          base_amount: number
+          created_at?: string
+          id?: string
+          item_summary?: string
+          order_id?: string | null
+          order_number: string
+          paid_at?: string | null
+          payout_id?: string | null
+          rate: number
+          status?: string
+          void_reason?: string | null
+        }
+        Update: {
+          affiliate_id?: string
+          amount?: number
+          approved_at?: string | null
+          base_amount?: number
+          created_at?: string
+          id?: string
+          item_summary?: string
+          order_id?: string | null
+          order_number?: string
+          paid_at?: string | null
+          payout_id?: string | null
+          rate?: number
+          status?: string
+          void_reason?: string | null
+        }
+        Relationships: []
+      }
+      affiliate_payouts: {
+        Row: {
+          affiliate_id: string
+          amount: number
+          id: string
+          paid_at: string
+          paid_by: string
+          reference: string
+        }
+        Insert: {
+          affiliate_id: string
+          amount: number
+          id?: string
+          paid_at?: string
+          paid_by?: string
+          reference?: string
+        }
+        Update: {
+          affiliate_id?: string
+          amount?: number
+          id?: string
+          paid_at?: string
+          paid_by?: string
+          reference?: string
+        }
+        Relationships: []
+      }
+      affiliates: {
+        Row: {
+          admin_note: string
+          approved_at: string | null
+          approved_by: string | null
+          bank_account_name: string
+          bank_account_number: string
+          bank_name: string
+          code: string
+          commission_rate: number
+          created_at: string
+          customer_discount: number
+          email: string
+          full_name: string
+          id: string
+          phone: string
+          promotion_plan: string
+          social_handle: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          admin_note?: string
+          approved_at?: string | null
+          approved_by?: string | null
+          bank_account_name?: string
+          bank_account_number?: string
+          bank_name?: string
+          code: string
+          commission_rate?: number
+          created_at?: string
+          customer_discount?: number
+          email: string
+          full_name: string
+          id?: string
+          phone: string
+          promotion_plan?: string
+          social_handle?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          admin_note?: string
+          approved_at?: string | null
+          approved_by?: string | null
+          bank_account_name?: string
+          bank_account_number?: string
+          bank_name?: string
+          code?: string
+          commission_rate?: number
+          created_at?: string
+          customer_discount?: number
+          email?: string
+          full_name?: string
+          id?: string
+          phone?: string
+          promotion_plan?: string
+          social_handle?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       admin_accounts: {
         Row: {
           created_at: string
@@ -171,6 +333,8 @@ export type Database = {
       }
       orders: {
         Row: {
+          affiliate_code: string | null
+          affiliate_id: string | null
           approved_by: string | null
           assigned_to: string | null
           created_at: string
@@ -178,6 +342,8 @@ export type Database = {
           customer_email: string
           customer_name: string
           customer_phone: string
+          delivered_at: string | null
+          discount_amount: number
           id: string
           is_preorder: boolean
           items: Json
@@ -192,6 +358,10 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          affiliate_code?: string | null
+          affiliate_id?: string | null
+          delivered_at?: string | null
+          discount_amount?: number
           approved_by?: string | null
           assigned_to?: string | null
           created_at?: string
@@ -213,6 +383,10 @@ export type Database = {
           user_id: string
         }
         Update: {
+          affiliate_code?: string | null
+          affiliate_id?: string | null
+          delivered_at?: string | null
+          discount_amount?: number
           approved_by?: string | null
           assigned_to?: string | null
           created_at?: string
@@ -455,6 +629,29 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      affiliate_monthly: { Args: { _month: string }; Returns: Json }
+      affiliate_public: {
+        Args: { _code: string }
+        Returns: { code: string; customer_discount: number }[]
+      }
+      affiliate_record_payout: {
+        Args: { _affiliate: string; _by: string; _reference: string }
+        Returns: Database["public"]["Tables"]["affiliate_payouts"]["Row"]
+      }
+      affiliate_register: {
+        Args: { _code: string; _full_name: string; _phone: string; _plan: string; _social: string }
+        Returns: Database["public"]["Tables"]["affiliates"]["Row"]
+      }
+      affiliate_release_due: { Args: never; Returns: number }
+      affiliate_save_bank: {
+        Args: { _account_name: string; _account_number: string; _bank: string }
+        Returns: undefined
+      }
+      affiliate_track_click: { Args: { _code: string }; Returns: undefined }
+      attach_affiliate_to_order: {
+        Args: { _code: string; _order_number: string }
+        Returns: number
+      }
       guarded_place_order: { Args: { _proof: string }; Returns: string }
       next_order_number: { Args: never; Returns: string }
       place_order: { Args: never; Returns: string }

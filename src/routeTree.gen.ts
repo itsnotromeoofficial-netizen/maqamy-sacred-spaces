@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AffiliateRouteImport } from './routes/affiliate'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CollectionsRouteImport } from './routes/collections'
@@ -21,6 +22,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as StoryRouteImport } from './routes/story'
 import { Route as TaalimRouteImport } from './routes/taalim'
 import { Route as WaktuSolatRouteImport } from './routes/waktu-solat'
+import { Route as RCodeRouteImport } from './routes/r.$code'
 import { Route as ApiPublicAdminRouteImport } from './routes/api/public/admin'
 import { Route as ApiPublicWaktuSolatRouteImport } from './routes/api/public/waktu-solat'
 import { Route as ApiPublicPaymentsCheckoutRouteImport } from './routes/api/public/payments/checkout'
@@ -36,6 +38,11 @@ const IndexRoute = IndexRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AffiliateRoute = AffiliateRouteImport.update({
+  id: '/affiliate',
+  path: '/affiliate',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -88,6 +95,11 @@ const WaktuSolatRoute = WaktuSolatRouteImport.update({
   path: '/waktu-solat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RCodeRoute = RCodeRouteImport.update({
+  id: '/r/$code',
+  path: '/r/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicAdminRoute = ApiPublicAdminRouteImport.update({
   id: '/api/public/admin',
   path: '/api/public/admin',
@@ -124,6 +136,7 @@ const LovableEmailAuthWebhookRoute = LovableEmailAuthWebhookRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/affiliate': typeof AffiliateRoute
   '/auth': typeof AuthRoute
   '/cart': typeof CartRoute
   '/collections': typeof CollectionsRoute
@@ -134,6 +147,7 @@ export interface FileRoutesByFullPath {
   '/story': typeof StoryRoute
   '/taalim': typeof TaalimRoute
   '/waktu-solat': typeof WaktuSolatRoute
+  '/r/$code': typeof RCodeRoute
   '/api/public/admin': typeof ApiPublicAdminRoute
   '/api/public/waktu-solat': typeof ApiPublicWaktuSolatRoute
   '/api/public/payments/checkout': typeof ApiPublicPaymentsCheckoutRoute
@@ -144,6 +158,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/affiliate': typeof AffiliateRoute
   '/auth': typeof AuthRoute
   '/cart': typeof CartRoute
   '/collections': typeof CollectionsRoute
@@ -154,6 +169,7 @@ export interface FileRoutesByTo {
   '/story': typeof StoryRoute
   '/taalim': typeof TaalimRoute
   '/waktu-solat': typeof WaktuSolatRoute
+  '/r/$code': typeof RCodeRoute
   '/api/public/admin': typeof ApiPublicAdminRoute
   '/api/public/waktu-solat': typeof ApiPublicWaktuSolatRoute
   '/api/public/payments/checkout': typeof ApiPublicPaymentsCheckoutRoute
@@ -165,6 +181,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/affiliate': typeof AffiliateRoute
   '/auth': typeof AuthRoute
   '/cart': typeof CartRoute
   '/collections': typeof CollectionsRoute
@@ -175,6 +192,7 @@ export interface FileRoutesById {
   '/story': typeof StoryRoute
   '/taalim': typeof TaalimRoute
   '/waktu-solat': typeof WaktuSolatRoute
+  '/r/$code': typeof RCodeRoute
   '/api/public/admin': typeof ApiPublicAdminRoute
   '/api/public/waktu-solat': typeof ApiPublicWaktuSolatRoute
   '/api/public/payments/checkout': typeof ApiPublicPaymentsCheckoutRoute
@@ -187,6 +205,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/affiliate'
     | '/auth'
     | '/cart'
     | '/collections'
@@ -197,6 +216,7 @@ export interface FileRouteTypes {
     | '/story'
     | '/taalim'
     | '/waktu-solat'
+    | '/r/$code'
     | '/api/public/admin'
     | '/api/public/waktu-solat'
     | '/api/public/payments/checkout'
@@ -207,6 +227,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/admin'
+    | '/affiliate'
     | '/auth'
     | '/cart'
     | '/collections'
@@ -217,6 +238,7 @@ export interface FileRouteTypes {
     | '/story'
     | '/taalim'
     | '/waktu-solat'
+    | '/r/$code'
     | '/api/public/admin'
     | '/api/public/waktu-solat'
     | '/api/public/payments/checkout'
@@ -227,6 +249,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/affiliate'
     | '/auth'
     | '/cart'
     | '/collections'
@@ -237,6 +260,7 @@ export interface FileRouteTypes {
     | '/story'
     | '/taalim'
     | '/waktu-solat'
+    | '/r/$code'
     | '/api/public/admin'
     | '/api/public/waktu-solat'
     | '/api/public/payments/checkout'
@@ -248,6 +272,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  AffiliateRoute: typeof AffiliateRoute
   AuthRoute: typeof AuthRoute
   CartRoute: typeof CartRoute
   CollectionsRoute: typeof CollectionsRoute
@@ -258,6 +283,7 @@ export interface RootRouteChildren {
   StoryRoute: typeof StoryRoute
   TaalimRoute: typeof TaalimRoute
   WaktuSolatRoute: typeof WaktuSolatRoute
+  RCodeRoute: typeof RCodeRoute
   ApiPublicAdminRoute: typeof ApiPublicAdminRoute
   ApiPublicWaktuSolatRoute: typeof ApiPublicWaktuSolatRoute
   ApiPublicPaymentsCheckoutRoute: typeof ApiPublicPaymentsCheckoutRoute
@@ -280,6 +306,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/affiliate': {
+      id: '/affiliate'
+      path: '/affiliate'
+      fullPath: '/affiliate'
+      preLoaderRoute: typeof AffiliateRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -352,6 +385,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WaktuSolatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/r/$code': {
+      id: '/r/$code'
+      path: '/r/$code'
+      fullPath: '/r/$code'
+      preLoaderRoute: typeof RCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/admin': {
       id: '/api/public/admin'
       path: '/api/public/admin'
@@ -400,6 +440,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  AffiliateRoute: AffiliateRoute,
   AuthRoute: AuthRoute,
   CartRoute: CartRoute,
   CollectionsRoute: CollectionsRoute,
@@ -410,6 +451,7 @@ const rootRouteChildren: RootRouteChildren = {
   StoryRoute: StoryRoute,
   TaalimRoute: TaalimRoute,
   WaktuSolatRoute: WaktuSolatRoute,
+  RCodeRoute: RCodeRoute,
   ApiPublicAdminRoute: ApiPublicAdminRoute,
   ApiPublicWaktuSolatRoute: ApiPublicWaktuSolatRoute,
   ApiPublicPaymentsCheckoutRoute: ApiPublicPaymentsCheckoutRoute,
