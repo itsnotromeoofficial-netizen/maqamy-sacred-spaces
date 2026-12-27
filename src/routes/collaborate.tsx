@@ -76,7 +76,8 @@ function CollaboratePage() {
       <section className="px-5 pb-16 pt-20 text-center sm:px-8 lg:pb-20 lg:pt-28">
         <div className="maqamy-arrival mx-auto max-w-2xl">
           <p className={label}>{t("Collaborate", "Kolaborasi")}</p>
-          <p lang="ar" dir="rtl" className="mt-6 font-display text-5xl leading-none text-[#8a6a24] sm:text-6xl">تعاون</p>
+          <p lang="ar" dir="rtl" className="mt-6 font-display text-5xl leading-snug text-[#8a6a24] sm:text-6xl">تَعَاوُن</p>
+          <p lang="ar-Latn" className="mt-2 font-display text-lg italic tracking-wide text-[#7a5d1c]">ta’āwun</p>
           <h1 className="type-heading mt-8 font-display text-4xl font-light sm:text-5xl"><span className="italic">{t("Build sacred spaces, together.", "Membina ruang suci, bersama.")}</span></h1>
           <p className="type-body mx-auto mt-8 max-w-xl text-base leading-8 text-brand-forest/75 sm:text-lg">{t("We work with designers, mosques, businesses and organisations to bring calm, beautiful prayer spaces to more homes, offices and communities.", "Kami bekerjasama dengan pereka, masjid, perniagaan dan organisasi untuk membawa ruang solat yang tenang dan indah ke lebih banyak rumah, pejabat dan komuniti.")}</p>
         </div>

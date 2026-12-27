@@ -61,8 +61,8 @@ export function SiteHeader({ itemCount = 0, userEmail, onSignOut, tone = "light"
           <Link to="/story" activeProps={{ className: "text-brand-gold-soft" }}>{t("Philosophy", "Falsafah")}</Link>
           <Link to="/collections" activeProps={{ className: "text-brand-gold-soft" }}>{t("Collections", "Koleksi")}</Link>
           <Link to="/taalim" activeProps={{ className: "text-brand-gold-soft" }}>Taalim</Link>
-          <Link to="/affiliate" activeProps={{ className: "text-brand-gold-soft" }}>{t("Join Affiliate", "Sertai Affiliate")}</Link>
           <Link to="/collaborate" activeProps={{ className: "text-brand-gold-soft" }}>{t("Collaborate", "Kolaborasi")}</Link>
+          <Link to="/affiliate" activeProps={{ className: "text-brand-gold-soft" }}>{t("Join Affiliate", "Sertai Affiliate")}</Link>
         </nav>
         <div className="flex h-11 items-center justify-between px-5 sm:px-8 lg:hidden">
           <LanguageToggle />
@@ -82,8 +82,8 @@ export function SiteHeader({ itemCount = 0, userEmail, onSignOut, tone = "light"
             <Link to="/story" onClick={() => setOpen(false)}>{t("Philosophy", "Falsafah")}</Link>
             <Link to="/collections" onClick={() => setOpen(false)}>{t("Collections", "Koleksi")}</Link>
             <Link to="/taalim" onClick={() => setOpen(false)}>Taalim</Link>
-            <Link to="/affiliate" onClick={() => setOpen(false)}>{t("Join Affiliate", "Sertai Affiliate")}</Link>
             <Link to="/collaborate" onClick={() => setOpen(false)}>{t("Collaborate", "Kolaborasi")}</Link>
+            <Link to="/affiliate" onClick={() => setOpen(false)}>{t("Join Affiliate", "Sertai Affiliate")}</Link>
             {userEmail ? <Link to="/orders" onClick={() => setOpen(false)}>{t("My orders", "Pesanan saya")}</Link> : null}
           </div>
         </nav>
@@ -102,7 +102,7 @@ export function SiteFooter() {
           <p className="type-footer mt-3 text-[10px] uppercase tracking-[0.12em] text-brand-cream/60">MAQAMY Living Concepts © 2026</p>
         </div>
         <div className="flex flex-nowrap justify-center gap-x-3 whitespace-nowrap text-[11px] text-brand-cream/70 sm:gap-x-6 sm:text-sm [&>a]:-my-3 [&>a]:py-3">
-          <Link to="/story">{t("Philosophy", "Falsafah")}</Link><Link to="/collections">{t("Collections", "Koleksi")}</Link><Link to="/taalim">Taalim</Link><Link to="/affiliate">{t("Join Affiliate", "Sertai Affiliate")}</Link><Link to="/collaborate">{t("Collaborate", "Kolaborasi")}</Link><Link to="/cart">{t("Cart", "Troli")}</Link><Link to="/orders">{t("My orders", "Pesanan saya")}</Link><Link to="/privacy">{t("Privacy", "Privasi")}</Link>
+          <Link to="/story">{t("Philosophy", "Falsafah")}</Link><Link to="/collections">{t("Collections", "Koleksi")}</Link><Link to="/taalim">Taalim</Link><Link to="/collaborate">{t("Collaborate", "Kolaborasi")}</Link><Link to="/affiliate">{t("Join Affiliate", "Sertai Affiliate")}</Link><Link to="/cart">{t("Cart", "Troli")}</Link><Link to="/orders">{t("My orders", "Pesanan saya")}</Link><Link to="/privacy">{t("Privacy", "Privasi")}</Link>
         </div>
       </div>
     </footer>
