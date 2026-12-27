@@ -9,7 +9,7 @@ import { PARTNER_TYPES, type PartnerType } from "@/lib/enquiries";
 const label = "text-xs font-semibold uppercase tracking-[0.3em] text-brand-gold";
 const statusTone: Record<string, string> = { new: "bg-brand-gold text-brand-forest", replied: "bg-emerald-100 text-emerald-900", closed: "bg-secondary text-muted-foreground" };
 
-/** Owner and Sales Team: partner enquiries sent from the Collaborate page. */
+/** Owner and Sales Team: partner enquiries sent from the Ta’awun page. */
 export function EnquiriesPanel() {
   const [rows, setRows] = useState<AdminEnquiry[] | null>(null);
   const [filter, setFilter] = useState<"open" | "all">("open");
@@ -23,14 +23,14 @@ export function EnquiriesPanel() {
   const shown = filter === "open" ? rows.filter((r) => r.status !== "closed") : rows;
   return <section>
     <div className="flex flex-wrap items-end justify-between gap-4">
-      <div><p className={label}>Collaborate</p><h2 className="mt-2 font-display text-4xl font-light">{(() => { const n = rows.filter((r) => r.status === "new").length; return `${n} new ${n === 1 ? "enquiry" : "enquiries"}`; })()}</h2></div>
+      <div><p className={label}>Ta’awun</p><h2 className="mt-2 font-display text-4xl font-light">{(() => { const n = rows.filter((r) => r.status === "new").length; return `${n} new ${n === 1 ? "enquiry" : "enquiries"}`; })()}</h2></div>
       <div className="flex gap-2">
         <Button size="sm" variant={filter === "open" ? "maqamy" : "cream"} onClick={() => setFilter("open")}>Open</Button>
         <Button size="sm" variant={filter === "all" ? "maqamy" : "cream"} onClick={() => setFilter("all")}>All</Button>
       </div>
     </div>
     <div className="mt-8 space-y-4">
-      {shown.length === 0 ? <p className="border border-dashed border-brand-gold/40 py-14 text-center text-sm text-muted-foreground">No enquiries here yet. They arrive from maqamy.co/collaborate.</p> : shown.map((r) => {
+      {shown.length === 0 ? <p className="border border-dashed border-brand-gold/40 py-14 text-center text-sm text-muted-foreground">No enquiries here yet. They arrive from maqamy.co/taawun.</p> : shown.map((r) => {
         const phone = r.phone.replace(/\D/g, "").replace(/^0/, "60");
         return <article key={r.id} className="animate-fade-soft border border-brand-gold/25 bg-card p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">

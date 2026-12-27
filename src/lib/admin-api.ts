@@ -141,7 +141,7 @@ export const deleteAdminVoucher = ({ data }: D<{ id: string }>) => call<{ ok: tr
 export const addAdminVoucherEmail = ({ data }: D<{ voucher_id: string; email: string }>) => call<VoucherEmail>("addVoucherEmail", data);
 export const removeAdminVoucherEmail = ({ data }: D<{ voucher_id: string; email: string }>) => call<{ ok: true }>("removeVoucherEmail", data);
 
-/* ---------- Collaborate enquiries (owner and Sales Team) ---------- */
+/* ---------- Ta'awun enquiries (owner and Sales Team) ---------- */
 export type AdminEnquiry = Tables<"enquiries">;
 export const listAdminEnquiries = () => call<AdminEnquiry[]>("listEnquiries");
 export const updateAdminEnquiry = ({ data }: D<{ id: string; status: "new" | "replied" | "closed" }>) => call<AdminEnquiry>("updateEnquiry", data);
