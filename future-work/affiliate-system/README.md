@@ -1,4 +1,4 @@
-# Affiliate system (branch `claude/affiliate-system`)
+# Affiliate system and promotion vouchers
 
 Built and tested on its own branch. `main` and maqamy.co are untouched until the owner says go.
 
@@ -46,3 +46,19 @@ both editable per affiliate (0–50%).
 4. Merge `claude/affiliate-system` into `main` (Vercel deploys maqamy.co).
 
 No new keys or Stripe settings are needed.
+
+## Promotion vouchers
+
+- Admin › **Vouchers** (owner and Sales Team): each voucher is a large card (code, offer, dates, uses, collection)
+  with **Who can use it**: all registered accounts, or only the account emails you add. Each email shows
+  Registered or Not signed up yet.
+- Shoppers type the code in the cart's "Voucher or affiliate code" box. They must be signed in; restricted
+  vouchers are checked against the signed-in email; dates, use limit and collection are checked again when
+  the order is placed. One code per order: a voucher replaces an affiliate code and vice versa.
+- A use counts only when Stripe confirms payment.
+- Migration: `supabase/migrations/20261227100000_vouchers.sql` (run after the affiliate migration).
+
+## Safe before the migrations run
+
+Checkout without a code, payments, order status changes and deletes keep working before the two scripts
+are run. The new Affiliates, Vouchers and /affiliate screens show but report errors until then.

@@ -356,8 +356,12 @@ export type Database = {
           total: number
           updated_at: string
           user_id: string
+          voucher_code: string | null
+          voucher_id: string | null
         }
         Insert: {
+          voucher_code?: string | null
+          voucher_id?: string | null
           affiliate_code?: string | null
           affiliate_id?: string | null
           delivered_at?: string | null
@@ -383,6 +387,8 @@ export type Database = {
           user_id: string
         }
         Update: {
+          voucher_code?: string | null
+          voucher_id?: string | null
           affiliate_code?: string | null
           affiliate_id?: string | null
           delivered_at?: string | null
@@ -624,11 +630,88 @@ export type Database = {
         }
         Relationships: []
       }
+      voucher_emails: {
+        Row: {
+          added_by: string
+          created_at: string
+          email: string
+          voucher_id: string
+        }
+        Insert: {
+          added_by?: string
+          created_at?: string
+          email: string
+          voucher_id: string
+        }
+        Update: {
+          added_by?: string
+          created_at?: string
+          email?: string
+          voucher_id?: string
+        }
+        Relationships: []
+      }
+      vouchers: {
+        Row: {
+          active: boolean
+          applies_to: string
+          code: string
+          created_at: string
+          created_by: string
+          ends_on: string | null
+          id: string
+          max_uses: number | null
+          offer_type: string
+          offer_value: number
+          restricted: boolean
+          starts_on: string | null
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          applies_to?: string
+          code: string
+          created_at?: string
+          created_by?: string
+          ends_on?: string | null
+          id?: string
+          max_uses?: number | null
+          offer_type?: string
+          offer_value: number
+          restricted?: boolean
+          starts_on?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          applies_to?: string
+          code?: string
+          created_at?: string
+          created_by?: string
+          ends_on?: string | null
+          id?: string
+          max_uses?: number | null
+          offer_type?: string
+          offer_value?: number
+          restricted?: boolean
+          starts_on?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      attach_voucher_to_order: {
+        Args: { _code: string; _order_number: string }
+        Returns: number
+      }
+      voucher_check: {
+        Args: { _code: string }
+        Returns: { applies_to: string; code: string; discount: number; offer_type: string; offer_value: number }[]
+      }
       affiliate_monthly: { Args: { _month: string }; Returns: Json }
       affiliate_public: {
         Args: { _code: string }

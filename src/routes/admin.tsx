@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { AffiliatesPanel } from "@/components/maqamy/admin-affiliates-panel";
+import { VouchersPanel } from "@/components/maqamy/admin-vouchers-panel";
 import { TypographyPanel } from "@/components/maqamy/typography-panel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,7 +24,7 @@ import { ORDER_LABELS, ORDER_STATUSES, parseList, type OrderItem, type OrderStat
 
 type Product = Tables<"products">;
 type Order = AdminOrder;
-type Tab = "typography" | "orders" | "products" | "customers" | "admins" | "invoices" | "affiliates" | "banners" | "assets";
+type Tab = "typography" | "orders" | "products" | "customers" | "admins" | "invoices" | "affiliates" | "vouchers" | "banners" | "assets";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({ meta: [
@@ -61,6 +62,7 @@ function AdminPage() {
     ...(session.master || isSales ? [
       { id: "products" as Tab, label: "Products" },
       { id: "customers" as Tab, label: "Customers" },
+      { id: "vouchers" as Tab, label: "Vouchers" },
     ] : []),
     ...(session.master ? [{ id: "invoices" as Tab, label: "Invoices" }, { id: "affiliates" as Tab, label: "Affiliates" }, { id: "banners" as Tab, label: "Banners" }, { id: "assets" as Tab, label: "Assets" }, { id: "typography" as Tab, label: "Typography" }, { id: "admins" as Tab, label: "Admin team" }] : []),
   ];
@@ -82,7 +84,7 @@ function AdminPage() {
         {tabs.map((t) => <button key={t.id} type="button" onClick={() => setTab(t.id)} className={`-mb-px whitespace-nowrap border-b-2 px-5 py-3 text-sm font-semibold transition-colors duration-300 ${tab === t.id ? "border-brand-forest text-brand-forest" : "border-transparent text-muted-foreground hover:text-brand-forest"}`}>{t.label}</button>)}
       </nav>
       <div key={tab} className="animate-fade-soft py-10">
-        {tabs.length === 0 ? <p className="text-sm text-muted-foreground">This team has no store-management permissions.</p> : tab === "typography" && session.master ? <TypographyPanel /> : tab === "orders" ? <OrdersPanel session={session} /> : tab === "products" ? <ProductsPanel /> : tab === "customers" ? <CustomersPanel canManage={session.master} /> : tab === "invoices" ? <InvoicesPanel /> : tab === "affiliates" && session.master ? <AffiliatesPanel /> : tab === "banners" ? <BannersPanel /> : tab === "assets" ? <AssetsPanel /> : <AdminsPanel />}
+        {tabs.length === 0 ? <p className="text-sm text-muted-foreground">This team has no store-management permissions.</p> : tab === "typography" && session.master ? <TypographyPanel /> : tab === "orders" ? <OrdersPanel session={session} /> : tab === "products" ? <ProductsPanel /> : tab === "customers" ? <CustomersPanel canManage={session.master} /> : tab === "invoices" ? <InvoicesPanel /> : tab === "vouchers" ? <VouchersTab /> : tab === "affiliates" && session.master ? <AffiliatesPanel /> : tab === "banners" ? <BannersPanel /> : tab === "assets" ? <AssetsPanel /> : <AdminsPanel />}
       </div>
     </div>
   </main>;
@@ -160,7 +162,7 @@ function OrdersPanel({ session }: { session: AdminSession }) {
           </div>
           <ul className="mt-4 border-t border-brand-forest/10 pt-4 text-sm">
             {items.map((item, i) => <li key={i} className="flex justify-between py-1"><span>{item.quantity} × {item.name ?? `${item.collection} ${item.package}`}</span><span>{formatRM(item.unit_price * item.quantity)}</span></li>)}
-            {order.discount_amount > 0 ? <li className="flex justify-between py-1 text-brand-gold"><span>Affiliate {order.affiliate_code} discount</span><span>− {formatRM(order.discount_amount)}</span></li> : null}
+            {order.discount_amount > 0 ? <li className="flex justify-between py-1 text-brand-gold"><span>{order.voucher_code ? `Voucher ${order.voucher_code}` : `Affiliate ${order.affiliate_code}`} discount</span><span>− {formatRM(order.discount_amount)}</span></li> : null}
           </ul>
           <div className="mt-5 flex flex-wrap gap-2">
             {order.status === "pending" && session.master ? (
@@ -242,7 +244,7 @@ function InvoicesPanel() {
           </div>
           <ul className="mt-4 border-t border-brand-forest/10 pt-4 text-sm">
             {items.map((item, i) => <li key={i} className="flex justify-between py-1"><span>{item.quantity} × {item.name ?? `${item.collection} ${item.package}`}</span><span>{formatRM(item.unit_price * item.quantity)}</span></li>)}
-            {(() => { const off = items.reduce((n, item) => n + item.unit_price * item.quantity, 0) - inv.total; return off > 0 ? <li className="flex justify-between py-1 text-brand-gold"><span>Affiliate discount</span><span>− {formatRM(off)}</span></li> : null; })()}
+            {(() => { const off = items.reduce((n, item) => n + item.unit_price * item.quantity, 0) - inv.total; return off > 0 ? <li className="flex justify-between py-1 text-brand-gold"><span>Discount</span><span>− {formatRM(off)}</span></li> : null; })()}
           </ul>
         </article>;
       })}
@@ -701,4 +703,12 @@ function BannerMediaInput({ url, kind, busy, onUrl, onKind, onUpload }: {
       {kind === "video" ? <video src={url} controls muted playsInline className="h-full w-full object-contain" /> : <img src={url} alt="Banner preview" className="h-full w-full object-contain" />}
     </div> : null}
   </div>;
+}
+
+/* ---------------- Vouchers ---------------- */
+
+function VouchersTab() {
+  const [collections, setCollections] = useState<string[]>([]);
+  useEffect(() => { listAdminProducts().then((ps) => setCollections([...new Set(ps.map((p) => p.collection))])).catch(() => setCollections([])); }, []);
+  return <VouchersPanel collections={collections} />;
 }

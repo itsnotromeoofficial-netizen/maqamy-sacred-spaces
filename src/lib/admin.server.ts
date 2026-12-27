@@ -78,9 +78,9 @@ export async function currentAdminClaims(claims: Claims): Promise<Claims | null>
 }
 
 export async function runAdminAction(action: string, input: unknown, claims: Claims) {
-  if (!Object.hasOwn(actions, action) && !Object.hasOwn(affiliateActions, action)) throw new AdminError("Unknown action.");
+  if (!Object.hasOwn(actions, action) && !Object.hasOwn(affiliateActions, action) && !Object.hasOwn(voucherActions, action)) throw new AdminError("Unknown action.");
   if (!canAdminPerform(action, claims)) throw new AdminError("Your team does not have permission for this action.", 403);
-  const handler = Object.hasOwn(actions, action) ? actions[action] : affiliateActions[action];
+  const handler = Object.hasOwn(actions, action) ? actions[action] : Object.hasOwn(affiliateActions, action) ? affiliateActions[action] : voucherActions[action];
   if (!handler) throw new AdminError("Unknown action.");
   return handler(input, claims);
 }
@@ -158,7 +158,12 @@ const master = (c: Claims) => { if (!c.master) throw new AdminError("Only the ow
 
 async function voidCommission(client: Awaited<ReturnType<typeof db>>, orderId: string, reason: string) {
   const { error } = await client.from("affiliate_commissions").update({ status: "void", void_reason: reason }).eq("order_id", orderId).in("status", ["pending", "approved"]);
-  if (error) throw new AdminError("The affiliate commission for this order could not be cancelled.");
+  if (error && !missingSchema(error)) throw new AdminError("The affiliate commission for this order could not be cancelled.");
+}
+
+/** True when a table or column from a not-yet-applied migration is missing. */
+function missingSchema(error: { code?: string; message?: string }) {
+  return ["42P01", "42703", "PGRST204", "PGRST205"].includes(error.code ?? "") || /does not exist|schema cache/i.test(error.message ?? "");
 }
 
 const affiliateUpdate = z.object({
@@ -260,6 +265,78 @@ export const affiliateActions: Record<string, Handler> = {
         taps: list.reduce((n, r) => n + r.taps, 0),
       },
     };
+  },
+};
+
+const voucherInput = z.object({
+  id: z.string().uuid().optional(),
+  code: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{3,16}$/, "Use 3 to 16 letters or numbers for the code."),
+  offer_type: z.enum(["percent", "amount"]),
+  offer_value: z.number().int().positive().max(100_000),
+  applies_to: z.string().trim().min(1).max(60).default("all"),
+  starts_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().default(null),
+  ends_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().default(null),
+  max_uses: z.number().int().positive().max(1_000_000).nullable().default(null),
+  restricted: z.boolean().default(false),
+  active: z.boolean().default(true),
+}).refine((v) => v.offer_type !== "percent" || v.offer_value <= 90, "A percentage voucher can be at most 90%.")
+  .refine((v) => !v.starts_on || !v.ends_on || v.ends_on >= v.starts_on, "The end date must be after the start date.");
+const voucherEmail = z.object({ voucher_id: z.string().uuid(), email: z.string().trim().toLowerCase().email("Type a full email address.").max(254) });
+
+export const voucherActions: Record<string, Handler> = {
+  listVouchers: async () => {
+    const client = await db();
+    const [vouchers, emails, used, profiles] = await Promise.all([
+      client.from("vouchers").select("*").order("created_at", { ascending: false }).limit(500),
+      client.from("voucher_emails").select("voucher_id, email, created_at").order("created_at").limit(20000),
+      client.from("orders").select("voucher_id").eq("payment_status", "paid").not("voucher_id", "is", null).limit(50000),
+      client.from("profiles").select("email").limit(50000),
+    ]);
+    if (vouchers.error || emails.error || used.error || profiles.error) throw new AdminError("Vouchers could not be loaded");
+    const registered = new Set((profiles.data ?? []).map((p) => p.email.toLowerCase()));
+    const uses = new Map<string, number>();
+    for (const o of used.data ?? []) if (o.voucher_id) uses.set(o.voucher_id, (uses.get(o.voucher_id) ?? 0) + 1);
+    return (vouchers.data ?? []).map((v) => ({
+      ...v,
+      used: uses.get(v.id) ?? 0,
+      emails: (emails.data ?? []).filter((e) => e.voucher_id === v.id).map((e) => ({ email: e.email, registered: registered.has(e.email) })),
+    }));
+  },
+  saveVoucher: async (input, c) => {
+    const { id, ...values } = voucherInput.parse(input);
+    const client = await db();
+    {
+      const { data: clash } = await client.from("affiliates").select("id").eq("code", values.code).maybeSingle();
+      if (clash) throw new AdminError("An affiliate already uses that code. Choose another.", 409);
+    }
+    const r = id
+      ? await client.from("vouchers").update({ ...values, updated_at: new Date().toISOString() }).eq("id", id).select().single()
+      : await client.from("vouchers").insert({ ...values, created_by: c.u }).select().single();
+    if (r.error) throw new AdminError(r.error.code === "23505" ? "Another voucher already uses that code." : "Voucher could not be saved.");
+    return r.data;
+  },
+  deleteVoucher: async (input) => {
+    const { id } = idOnly.parse(input);
+    const client = await db();
+    const { count } = await client.from("orders").select("id", { count: "exact", head: true }).eq("voucher_id", id);
+    // Vouchers already on orders are switched off instead, so order history keeps the code.
+    const r = count ? await client.from("vouchers").update({ active: false, updated_at: new Date().toISOString() }).eq("id", id) : await client.from("vouchers").delete().eq("id", id);
+    if (r.error) throw new AdminError("Voucher could not be removed.");
+    return { ok: true, archived: Boolean(count) };
+  },
+  addVoucherEmail: async (input, c) => {
+    const d = voucherEmail.parse(input);
+    const client = await db();
+    const { error } = await client.from("voucher_emails").insert({ voucher_id: d.voucher_id, email: d.email, added_by: c.u });
+    if (error) throw new AdminError(error.code === "23505" ? "That email is already on the list." : "Email could not be added.");
+    const { data: profile } = await client.from("profiles").select("id").ilike("email", d.email).maybeSingle();
+    return { email: d.email, registered: Boolean(profile) };
+  },
+  removeVoucherEmail: async (input) => {
+    const d = voucherEmail.parse(input);
+    const { error } = await (await db()).from("voucher_emails").delete().eq("voucher_id", d.voucher_id).eq("email", d.email);
+    if (error) throw new AdminError("Email could not be removed.");
+    return { ok: true };
   },
 };
 
@@ -380,7 +457,9 @@ export const actions: Record<string, Handler> = {
     } else if (order.status === "pending" && d.status === "approved") {
       throw new AdminError("Use Approve and assign a Delivery Team member instead.", 400);
     }
-    const u = await client.from("orders").update({ status: d.status, ...(d.status === "delivered" ? { delivered_at: new Date().toISOString() } : {}) }).eq("id", d.id);
+    let u = await client.from("orders").update({ status: d.status, ...(d.status === "delivered" ? { delivered_at: new Date().toISOString() } : {}) }).eq("id", d.id);
+    // Before the affiliate migration runs there is no delivered_at column; keep status updates working.
+    if (u.error && d.status === "delivered" && missingSchema(u.error)) u = await client.from("orders").update({ status: d.status }).eq("id", d.id);
     if (u.error) throw new AdminError("Order could not be updated.");
     // A declined order earns no commission.
     if (d.status === "rejected") await voidCommission(client, d.id, "Order declined");

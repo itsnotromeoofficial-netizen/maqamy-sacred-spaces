@@ -3,7 +3,7 @@ import { type StripeEnv, verifyWebhook } from "@/lib/stripe.server";
 
 async function markOrderPaid(session: { id: string; currency?: string | null; amount_subtotal?: number | null; amount_total?: number | null; metadata?: Record<string, string> | null }, env: StripeEnv, status: "paid" | "failed") {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data: order, error: readError } = await supabaseAdmin.from("orders").select("id, total, payment_amount, user_id, order_number, items, affiliate_id, discount_amount").eq("payment_session_id", session.id).eq("payment_environment", env).maybeSingle();
+  const { data: order, error: readError } = await supabaseAdmin.from("orders").select("*").eq("payment_session_id", session.id).eq("payment_environment", env).maybeSingle();
   if (readError) throw new Error("Payment binding could not be read.");
   if (!order || session.metadata?.['order_id'] !== order.id || session.metadata?.['userId'] !== order.user_id) throw new Error("Payment does not match an order.");
   if (status === "paid" && (session.currency !== "myr" || session.amount_subtotal !== (order.payment_amount ?? order.total * 100))) throw new Error("Payment amount does not match.");

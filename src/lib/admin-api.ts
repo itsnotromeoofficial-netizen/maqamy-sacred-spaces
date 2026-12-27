@@ -128,3 +128,13 @@ export const updateAdminAffiliate = ({ data }: D<{ id: string; status?: "applied
 export const listAdminAffiliateCommissions = ({ data }: D<{ id: string }>) => call<{ commissions: AffiliateCommission[]; payouts: AffiliatePayout[] }>("listAffiliateCommissions", data);
 export const payAdminAffiliate = ({ data }: D<{ id: string; reference: string }>) => call<AffiliatePayout>("payAffiliate", data);
 export const getAffiliateMonthlyReport = ({ data }: D<{ month: string }>) => call<AffiliateReport>("affiliateMonthlyReport", data);
+
+/* ---------- Vouchers (owner and Sales Team) ---------- */
+export type VoucherEmail = { email: string; registered: boolean };
+export type AdminVoucher = Tables<"vouchers"> & { used: number; emails: VoucherEmail[] };
+export type VoucherInput = { id?: string; code: string; offer_type: "percent" | "amount"; offer_value: number; applies_to: string; starts_on: string | null; ends_on: string | null; max_uses: number | null; restricted: boolean; active: boolean };
+export const listAdminVouchers = () => call<AdminVoucher[]>("listVouchers");
+export const saveAdminVoucher = ({ data }: D<VoucherInput>) => call<Tables<"vouchers">>("saveVoucher", data);
+export const deleteAdminVoucher = ({ data }: D<{ id: string }>) => call<{ ok: true; archived: boolean }>("deleteVoucher", data);
+export const addAdminVoucherEmail = ({ data }: D<{ voucher_id: string; email: string }>) => call<VoucherEmail>("addVoucherEmail", data);
+export const removeAdminVoucherEmail = ({ data }: D<{ voucher_id: string; email: string }>) => call<{ ok: true }>("removeVoucherEmail", data);
