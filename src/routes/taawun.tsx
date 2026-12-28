@@ -34,6 +34,7 @@ function TaawunPage() {
       <section className="flex flex-1 items-center justify-center px-5 py-20 text-center sm:px-8 lg:py-28">
         <div className="maqamy-arrival mx-auto max-w-2xl">
           <p className="type-label text-[11px] font-semibold uppercase tracking-[0.35em] text-[#7a5d1c]">Ta’awun</p>
+          <p className="type-label mt-3 text-[10px] font-semibold uppercase tracking-[0.3em] text-[#8a6a24]">{t("Collaborative Work", "Kerja Kolaboratif")}</p>
           <p lang="ar" dir="rtl" className="mt-6 font-display text-5xl leading-snug text-[#8a6a24] sm:text-6xl">تَعَاوُن</p>
           <h1 className="type-heading mt-8 font-display text-4xl font-light italic sm:text-5xl">{t(PARTNER_TYPES.designer.en, PARTNER_TYPES.designer.ms)}</h1>
           <p className="type-body mx-auto mt-8 max-w-md text-base leading-8 text-brand-forest/75">{t("Connect with us by email to begin a conversation.", "Hubungi kami melalui e-mel untuk memulakan perbualan.")}</p>
