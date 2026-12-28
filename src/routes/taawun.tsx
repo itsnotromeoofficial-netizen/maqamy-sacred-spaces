@@ -12,9 +12,9 @@ const CONTACT_EMAIL = "maqamylivingconcepts@gmail.com";
 export const Route = createFileRoute("/taawun")({
   head: () => ({ meta: [
     { title: "Ta’awun — MAQAMY" },
-    { name: "description", content: "Ta’awun by MAQAMY: for Designers, Interior Designers & Architects. Coming soon." },
+    { name: "description", content: "Ta’awun by MAQAMY: for Designers, Interior Designers & Architects." },
     { property: "og:title", content: "Ta’awun — MAQAMY" },
-    { property: "og:description", content: "For Designers, Interior Designers & Architects. Coming soon." },
+    { property: "og:description", content: "For Designers, Interior Designers & Architects." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),
@@ -35,9 +35,8 @@ function TaawunPage() {
         <div className="maqamy-arrival mx-auto max-w-2xl">
           <p className="type-label text-[11px] font-semibold uppercase tracking-[0.35em] text-[#7a5d1c]">Ta’awun</p>
           <p lang="ar" dir="rtl" className="mt-6 font-display text-5xl leading-snug text-[#8a6a24] sm:text-6xl">تَعَاوُن</p>
-          <h1 className="type-heading mt-8 font-display text-4xl font-light italic sm:text-5xl">{t("Coming Soon", "Akan Datang")}</h1>
-          <p className="mt-10 font-display text-2xl">{t(PARTNER_TYPES.designer.en, PARTNER_TYPES.designer.ms)}</p>
-          <p className="type-body mx-auto mt-3 max-w-md text-base leading-8 text-brand-forest/75">{t("Connect with us by email to begin a conversation.", "Hubungi kami melalui e-mel untuk memulakan perbualan.")}</p>
+          <h1 className="type-heading mt-8 font-display text-4xl font-light italic sm:text-5xl">{t(PARTNER_TYPES.designer.en, PARTNER_TYPES.designer.ms)}</h1>
+          <p className="type-body mx-auto mt-8 max-w-md text-base leading-8 text-brand-forest/75">{t("Connect with us by email to begin a conversation.", "Hubungi kami melalui e-mel untuk memulakan perbualan.")}</p>
           <Button asChild variant="maqamy" size="lg" className="mt-8">
             <a href={mailto}><Mail className="size-4" />{t("Email Enquiry", "Pertanyaan E-mel")}</a>
           </Button>
