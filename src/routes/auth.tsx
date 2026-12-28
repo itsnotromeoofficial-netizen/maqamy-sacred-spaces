@@ -14,6 +14,7 @@ import { siteUrl } from "@/lib/site";
 import { tr, useLang } from "@/lib/i18n";
 import { ShopperChallenge } from "@/components/maqamy/shopper-challenge";
 import { currentIntroducer } from "@/lib/affiliate";
+import { OAUTH_HOST, OAUTH_STATE_KEY, hasOwnOAuthBroker, newState, safeNext } from "@/lib/oauth-handoff";
 
 const registerSchema = () => z.object({
   fullName: z.string().trim().min(2, tr("Enter your full name", "Masukkan nama penuh anda")).max(100, tr("Name is too long", "Nama terlalu panjang")),
@@ -96,6 +97,13 @@ function AuthPage() {
   async function handleGoogle() {
     setLoading(true);
     setNotice("");
+    // maqamy.co (Vercel) has no Lovable /~oauth broker: sign in on the Lovable-hosted app and come back.
+    if (!hasOwnOAuthBroker(window.location.hostname)) {
+      const state = newState();
+      sessionStorage.setItem(OAUTH_STATE_KEY, JSON.stringify({ state, next: safeNext(safeRedirect) }));
+      window.location.href = `${OAUTH_HOST}/oauth-handoff?${new URLSearchParams({ state, return: window.location.origin })}`;
+      return;
+    }
     const result = await lovable.auth.signInWithOAuth("google", {
       redirect_uri: window.location.origin,
     });

@@ -16,6 +16,8 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CollaborateRouteImport } from './routes/collaborate'
 import { Route as CollectionsRouteImport } from './routes/collections'
+import { Route as OauthCallbackRouteImport } from './routes/oauth-callback'
+import { Route as OauthHandoffRouteImport } from './routes/oauth-handoff'
 import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as QiblahRouteImport } from './routes/qiblah'
@@ -65,6 +67,16 @@ const CollaborateRoute = CollaborateRouteImport.update({
 const CollectionsRoute = CollectionsRouteImport.update({
   id: '/collections',
   path: '/collections',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OauthCallbackRoute = OauthCallbackRouteImport.update({
+  id: '/oauth-callback',
+  path: '/oauth-callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OauthHandoffRoute = OauthHandoffRouteImport.update({
+  id: '/oauth-handoff',
+  path: '/oauth-handoff',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OrdersRoute = OrdersRouteImport.update({
@@ -153,6 +165,8 @@ export interface FileRoutesByFullPath {
   '/cart': typeof CartRoute
   '/collaborate': typeof CollaborateRoute
   '/collections': typeof CollectionsRoute
+  '/oauth-callback': typeof OauthCallbackRoute
+  '/oauth-handoff': typeof OauthHandoffRoute
   '/orders': typeof OrdersRoute
   '/privacy': typeof PrivacyRoute
   '/qiblah': typeof QiblahRoute
@@ -177,6 +191,8 @@ export interface FileRoutesByTo {
   '/cart': typeof CartRoute
   '/collaborate': typeof CollaborateRoute
   '/collections': typeof CollectionsRoute
+  '/oauth-callback': typeof OauthCallbackRoute
+  '/oauth-handoff': typeof OauthHandoffRoute
   '/orders': typeof OrdersRoute
   '/privacy': typeof PrivacyRoute
   '/qiblah': typeof QiblahRoute
@@ -202,6 +218,8 @@ export interface FileRoutesById {
   '/cart': typeof CartRoute
   '/collaborate': typeof CollaborateRoute
   '/collections': typeof CollectionsRoute
+  '/oauth-callback': typeof OauthCallbackRoute
+  '/oauth-handoff': typeof OauthHandoffRoute
   '/orders': typeof OrdersRoute
   '/privacy': typeof PrivacyRoute
   '/qiblah': typeof QiblahRoute
@@ -228,6 +246,8 @@ export interface FileRouteTypes {
     | '/cart'
     | '/collaborate'
     | '/collections'
+    | '/oauth-callback'
+    | '/oauth-handoff'
     | '/orders'
     | '/privacy'
     | '/qiblah'
@@ -252,6 +272,8 @@ export interface FileRouteTypes {
     | '/cart'
     | '/collaborate'
     | '/collections'
+    | '/oauth-callback'
+    | '/oauth-handoff'
     | '/orders'
     | '/privacy'
     | '/qiblah'
@@ -276,6 +298,8 @@ export interface FileRouteTypes {
     | '/cart'
     | '/collaborate'
     | '/collections'
+    | '/oauth-callback'
+    | '/oauth-handoff'
     | '/orders'
     | '/privacy'
     | '/qiblah'
@@ -301,6 +325,8 @@ export interface RootRouteChildren {
   CartRoute: typeof CartRoute
   CollaborateRoute: typeof CollaborateRoute
   CollectionsRoute: typeof CollectionsRoute
+  OauthCallbackRoute: typeof OauthCallbackRoute
+  OauthHandoffRoute: typeof OauthHandoffRoute
   OrdersRoute: typeof OrdersRoute
   PrivacyRoute: typeof PrivacyRoute
   QiblahRoute: typeof QiblahRoute
@@ -367,6 +393,20 @@ declare module '@tanstack/react-router' {
       path: '/collections'
       fullPath: '/collections'
       preLoaderRoute: typeof CollectionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/oauth-callback': {
+      id: '/oauth-callback'
+      path: '/oauth-callback'
+      fullPath: '/oauth-callback'
+      preLoaderRoute: typeof OauthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/oauth-handoff': {
+      id: '/oauth-handoff'
+      path: '/oauth-handoff'
+      fullPath: '/oauth-handoff'
+      preLoaderRoute: typeof OauthHandoffRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/orders': {
@@ -485,6 +525,8 @@ const rootRouteChildren: RootRouteChildren = {
   CartRoute: CartRoute,
   CollaborateRoute: CollaborateRoute,
   CollectionsRoute: CollectionsRoute,
+  OauthCallbackRoute: OauthCallbackRoute,
+  OauthHandoffRoute: OauthHandoffRoute,
   OrdersRoute: OrdersRoute,
   PrivacyRoute: PrivacyRoute,
   QiblahRoute: QiblahRoute,
