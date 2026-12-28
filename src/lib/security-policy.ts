@@ -31,11 +31,11 @@ export const safeMediaUrl = z.string().url().max(2000).refine((value) => {
   } catch { return false; }
 }, "Use a direct HTTPS image or video URL.");
 
-export function safeReturnUrl(value: string) {
+export function safeReturnUrl(value: string, path = "/cart") {
   try {
     const url = new URL(value);
     const trusted = url.origin === "https://maqamy.co" || url.origin === "https://www.maqamy.co" || url.origin === "https://maqamy-sacred-spaces.lovable.app" || /^https:\/\/id-preview--8a8a7671-b7f9-43e9-801f-5ba5c4fed80e\.lovable\.app$/.test(url.origin) || url.origin === "http://localhost:8080";
-    return trusted && url.pathname === "/cart" && !url.username && !url.password;
+    return trusted && url.pathname === path && !url.username && !url.password;
   } catch { return false; }
 }
 export function validMediaBytes(bytes: Uint8Array, kind: "image" | "video", contentType: string) {

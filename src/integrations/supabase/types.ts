@@ -303,6 +303,10 @@ export type Database = {
           bank_name: string
           code: string
           code_set_at: string
+          fee_environment: string | null
+          fee_paid_at: string | null
+          fee_session_id: string | null
+          membership_until: string | null
           commission_rate: number
           created_at: string
           customer_discount: number
@@ -326,6 +330,10 @@ export type Database = {
           bank_name?: string
           code: string
           code_set_at?: string
+          fee_environment?: string | null
+          fee_paid_at?: string | null
+          fee_session_id?: string | null
+          membership_until?: string | null
           commission_rate?: number
           created_at?: string
           customer_discount?: number
@@ -348,6 +356,10 @@ export type Database = {
           bank_name?: string
           code?: string
           code_set_at?: string
+          fee_environment?: string | null
+          fee_paid_at?: string | null
+          fee_session_id?: string | null
+          membership_until?: string | null
           commission_rate?: number
           created_at?: string
           customer_discount?: number
@@ -915,6 +927,14 @@ export type Database = {
         Args: { _code: string }
         Returns: Database["public"]["Tables"]["affiliate_code_requests"]["Row"]
       }
+      affiliate_bind_fee: {
+        Args: { _env: string; _session: string; _user: string }
+        Returns: undefined
+      }
+      affiliate_fee_paid: {
+        Args: { _env: string; _session: string; _user: string }
+        Returns: string
+      }
       affiliate_decide_code: {
         Args: { _approve: boolean; _by: string; _request: string }
         Returns: Database["public"]["Tables"]["affiliate_code_requests"]["Row"]
@@ -977,6 +997,10 @@ export type Database = {
           bank_name: string
           code: string
           code_set_at: string
+          fee_environment: string | null
+          fee_paid_at: string | null
+          fee_session_id: string | null
+          membership_until: string | null
           commission_rate: number
           created_at: string
           customer_discount: number

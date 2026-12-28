@@ -9,10 +9,13 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
-import { COMMISSION_LABELS, INTRODUCER_MONTHS, RELEASE_DAYS, REF_DAYS, codeUnlockDate, monthLabel, normaliseCode, recentMonths, validCode, type CommissionStatus } from "@/lib/affiliate";
+import { AFFILIATE_FEE_RM, COMMISSION_LABELS, INTRODUCER_MONTHS, MEMBERSHIP_YEARS, membershipActive, RELEASE_DAYS, REF_DAYS, codeUnlockDate, monthLabel, normaliseCode, recentMonths, validCode, type CommissionStatus } from "@/lib/affiliate";
 import { tr, useLang } from "@/lib/i18n";
 import { formatRM } from "@/lib/maqamy-products";
 import { useCart } from "@/lib/use-cart";
+import { StripeEmbeddedCheckout } from "@/components/StripeEmbeddedCheckout";
+import { requestAffiliateFee } from "@/lib/checkout-api";
+import { getStripeEnvironment } from "@/lib/stripe";
 
 type Affiliate = Tables<"affiliates">;
 type Commission = Tables<"affiliate_commissions">;
@@ -59,7 +62,7 @@ function AffiliatePage() {
         <div className="mx-auto max-w-6xl">
           {loading || me === undefined ? <Spinner /> : !userEmail ? <JoinIntro signedIn={false} /> : !me ? <JoinIntro signedIn onJoined={setMe} /> : me.status === "applied" ? <Waiting me={me} /> : me.status === "rejected" ? (
             <Message title={t("Thank you for applying.", "Terima kasih kerana memohon.")} body={t("We are not able to offer a partnership right now. You are welcome to contact us on WhatsApp.", "Kami tidak dapat menawarkan perkongsian buat masa ini. Anda dialu-alukan menghubungi kami melalui WhatsApp.")} />
-          ) : <Dashboard me={me} onSaved={load} />}
+          ) : feeDue(me) ? <PayFee me={me} onPaid={load} /> : <Dashboard me={me} onSaved={load} />}
         </div>
       </section>
       <SiteFooter />
@@ -81,7 +84,7 @@ function Message({ title, body }: { title: string; body: string }) {
 function JoinIntro({ signedIn, onJoined }: { signedIn: boolean; onJoined?: (a: Affiliate) => void }) {
   const { t } = useLang();
   const steps = [
-    [t("Apply", "Mohon"), t("Tell us about you and choose your code. We review every application.", "Ceritakan tentang anda dan pilih kod anda. Kami menyemak setiap permohonan.")],
+    [t("Apply", "Mohon"), t(`Tell us about you and choose your code. We review every application. Once approved, a one-time RM${AFFILIATE_FEE_RM} joining fee gives you ${MEMBERSHIP_YEARS} years of membership.`, `Ceritakan tentang anda dan pilih kod anda. Kami menyemak setiap permohonan. Setelah diluluskan, yuran pendaftaran sekali sahaja RM${AFFILIATE_FEE_RM} memberi anda keahlian ${MEMBERSHIP_YEARS} tahun.`)],
     [t("Share", "Kongsi"), t(`Post your link. Anyone who taps it is credited to you for ${REF_DAYS} days.`, `Kongsi pautan anda. Sesiapa yang menekannya dikreditkan kepada anda selama ${REF_DAYS} hari.`)],
     [t("Earn", "Jana"), t("Earn commission on what your customers pay, paid monthly by bank transfer.", "Jana komisen atas bayaran pelanggan anda, dibayar bulanan melalui pindahan bank.")],
   ];
@@ -136,7 +139,7 @@ function JoinForm({ onJoined }: { onJoined: (a: Affiliate) => void }) {
     </label>
     <label className="flex items-start gap-3 text-xs leading-6 text-brand-cream/80">
       <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1 size-4 accent-[var(--color-brand-gold)]" />
-      <span>{t(`I agree that commission is paid on paid, delivered orders after ${RELEASE_DAYS} days, that I cannot earn on my own purchases, and that MAQAMY may pause my link for misleading promotion.`, `Saya bersetuju bahawa komisen dibayar atas pesanan yang dibayar dan dihantar selepas ${RELEASE_DAYS} hari, bahawa saya tidak boleh menjana atas pembelian sendiri, dan bahawa MAQAMY boleh menggantung pautan saya bagi promosi yang mengelirukan.`)}</span>
+      <span>{t(`I agree to pay the one-time RM${AFFILIATE_FEE_RM} joining fee if approved (${MEMBERSHIP_YEARS} years of membership), that commission is paid on paid, delivered orders after ${RELEASE_DAYS} days, that I cannot earn on my own purchases, and that MAQAMY may pause my link for misleading promotion.`, `Saya bersetuju membayar yuran pendaftaran sekali sahaja RM${AFFILIATE_FEE_RM} jika diluluskan (keahlian ${MEMBERSHIP_YEARS} tahun), bahawa komisen dibayar atas pesanan yang dibayar dan dihantar selepas ${RELEASE_DAYS} hari, bahawa saya tidak boleh menjana atas pembelian sendiri, dan bahawa MAQAMY boleh menggantung pautan saya bagi promosi yang mengelirukan.`)}</span>
     </label>
     <Button type="submit" variant="gold" size="lg" disabled={busy}>{busy ? t("Sending…", "Menghantar…") : t("Send application", "Hantar permohonan")}</Button>
   </form>;
@@ -149,11 +152,63 @@ function Waiting({ me }: { me: Affiliate }) {
   return <div className="mx-auto max-w-2xl border-y border-brand-cream/20 py-16 text-center">
     <Hourglass className="mx-auto size-9 text-brand-gold-soft" />
     <h1 className="type-heading mt-5 font-display text-4xl font-light">{t("Application received.", "Permohonan diterima.")}</h1>
-    <p className="type-body mx-auto mt-4 max-w-lg text-sm leading-7 text-brand-cream/75">{t(`Thank you, ${me.full_name}. Our team is reviewing it. Once approved, your link maqamy.co/r/${me.code} and code ${me.code} start working and your dashboard opens here.`, `Terima kasih, ${me.full_name}. Pasukan kami sedang menyemaknya. Setelah diluluskan, pautan maqamy.co/r/${me.code} dan kod ${me.code} akan berfungsi dan papan pemuka anda dibuka di sini.`)}</p>
+    <p className="type-body mx-auto mt-4 max-w-lg text-sm leading-7 text-brand-cream/75">{t(`Thank you, ${me.full_name}. Our team is reviewing it. Once approved, you pay the one-time RM${AFFILIATE_FEE_RM} joining fee here, then your link maqamy.co/r/${me.code} and code ${me.code} start working and your dashboard opens.`, `Terima kasih, ${me.full_name}. Pasukan kami sedang menyemaknya. Setelah diluluskan, anda membayar yuran pendaftaran sekali sahaja RM${AFFILIATE_FEE_RM} di sini, kemudian pautan maqamy.co/r/${me.code} dan kod ${me.code} akan berfungsi dan papan pemuka anda dibuka.`)}</p>
   </div>;
 }
 
-/* ---------- 3. Dashboard ---------- */
+/* ---------- 3. Joining fee (after approval, and to renew) ---------- */
+
+/** Approved but unpaid or expired. Before the fee columns exist in the database, nobody is asked to pay. */
+function feeDue(me: Affiliate): boolean {
+  return me.status === "active" && "membership_until" in me && !membershipActive(me.membership_until);
+}
+
+function PayFee({ me, onPaid }: { me: Affiliate; onPaid: () => Promise<void> }) {
+  const { t } = useLang();
+  const renewing = Boolean(me.fee_paid_at || me.membership_until);
+  const [secret, setSecret] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+
+  // Back from payment: wait for the payment confirmation to reach us.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("fee") !== "done") return;
+    window.history.replaceState(null, "", "/affiliate");
+    setConfirming(true);
+    let tries = 0;
+    const timer = window.setInterval(() => { tries += 1; void onPaid(); if (tries >= 10) { window.clearInterval(timer); setConfirming(false); } }, 3000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const start = async () => {
+    setBusy(true);
+    try {
+      setSecret(await requestAffiliateFee({ returnUrl: `${window.location.origin}/affiliate?fee=done`, environment: getStripeEnvironment() }));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : tr("Payment could not start.", "Pembayaran tidak dapat dimulakan."));
+    } finally { setBusy(false); }
+  };
+
+  if (confirming) return <div className="mx-auto max-w-2xl border-y border-brand-cream/20 py-16 text-center">
+    <Hourglass className="mx-auto size-9 text-brand-gold-soft" />
+    <h1 className="type-heading mt-5 font-display text-4xl font-light">{t("Confirming your payment…", "Mengesahkan pembayaran anda…")}</h1>
+    <p className="type-body mx-auto mt-4 max-w-lg text-sm leading-7 text-brand-cream/75">{t("This usually takes a few seconds. Your dashboard opens here as soon as it is confirmed.", "Ini biasanya mengambil beberapa saat. Papan pemuka anda dibuka di sini sebaik sahaja disahkan.")}</p>
+  </div>;
+
+  return <div className="mx-auto max-w-2xl">
+    <div className="border-y border-brand-cream/20 py-12 text-center">
+      <Check className="mx-auto size-9 text-brand-gold-soft" />
+      <h1 className="type-heading mt-5 font-display text-4xl font-light">{renewing ? t("Renew your membership", "Perbaharui keahlian anda") : t(`Approved. Welcome, ${me.full_name.split(" ")[0]}.`, `Diluluskan. Selamat datang, ${me.full_name.split(" ")[0]}.`)}</h1>
+      <p className="type-body mx-auto mt-4 max-w-lg text-sm leading-7 text-brand-cream/75">{renewing
+        ? t(`Your membership has ended, so your link is paused. Pay RM${AFFILIATE_FEE_RM} to continue for another ${MEMBERSHIP_YEARS} years.`, `Keahlian anda telah tamat, jadi pautan anda digantung. Bayar RM${AFFILIATE_FEE_RM} untuk meneruskan selama ${MEMBERSHIP_YEARS} tahun lagi.`)
+        : t(`One step left: pay the one-time RM${AFFILIATE_FEE_RM} joining fee. Your link maqamy.co/r/${me.code} and your dashboard switch on as soon as it is paid, for ${MEMBERSHIP_YEARS} years.`, `Tinggal satu langkah: bayar yuran pendaftaran sekali sahaja RM${AFFILIATE_FEE_RM}. Pautan maqamy.co/r/${me.code} dan papan pemuka anda diaktifkan sebaik sahaja dibayar, selama ${MEMBERSHIP_YEARS} tahun.`)}</p>
+      {secret ? null : <Button type="button" variant="gold" size="lg" className="mt-8" disabled={busy} onClick={() => void start()}>{busy ? t("Opening payment…", "Membuka pembayaran…") : t(`Pay RM${AFFILIATE_FEE_RM}`, `Bayar RM${AFFILIATE_FEE_RM}`)}</Button>}
+    </div>
+    {secret ? <div className="mt-8 border border-brand-gold/25 bg-card p-4 text-brand-forest sm:p-8"><StripeEmbeddedCheckout fetchClientSecret={async () => secret} /></div> : null}
+  </div>;
+}
+
+/* ---------- 4. Dashboard ---------- */
 
 function Dashboard({ me, onSaved }: { me: Affiliate; onSaved: () => Promise<void> }) {
   const { t } = useLang();
@@ -180,6 +235,7 @@ function Dashboard({ me, onSaved }: { me: Affiliate; onSaved: () => Promise<void
       {me.status === "paused" ? <span className="border border-brand-gold/50 px-3 py-1 text-xs text-brand-gold-soft">{t("Your link is paused", "Pautan anda digantung")}</span> : null}
     </div>
     <h1 className="type-heading mt-3 font-display text-4xl font-light">{t(`Salam, ${me.full_name.split(" ")[0]}.`, `Salam, ${me.full_name.split(" ")[0]}.`)}</h1>
+    {me.membership_until ? <p className="mt-2 text-xs text-brand-cream/65">{t("Member until", "Ahli sehingga")} {new Date(me.membership_until).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kuala_Lumpur" })}</p> : null}
     <nav aria-label={t("Affiliate sections", "Bahagian affiliate")} className="mt-10 flex gap-1 overflow-x-auto border-b border-brand-cream/20">
       {tabs.map((x) => <button key={x.id} type="button" onClick={() => setTab(x.id)} aria-current={tab === x.id ? "page" : undefined} className={`-mb-px whitespace-nowrap border-b-2 px-5 py-3 text-sm font-semibold transition-colors duration-300 ${tab === x.id ? "border-brand-gold-soft text-brand-gold-soft" : "border-transparent text-brand-cream/65 hover:text-brand-cream"}`}>{x.label}</button>)}
     </nav>

@@ -29,6 +29,7 @@ import { Route as WaktuSolatRouteImport } from './routes/waktu-solat'
 import { Route as RCodeRouteImport } from './routes/r.$code'
 import { Route as ApiPublicAdminRouteImport } from './routes/api/public/admin'
 import { Route as ApiPublicWaktuSolatRouteImport } from './routes/api/public/waktu-solat'
+import { Route as ApiPublicPaymentsAffiliateFeeRouteImport } from './routes/api/public/payments/affiliate-fee'
 import { Route as ApiPublicPaymentsCheckoutRouteImport } from './routes/api/public/payments/checkout'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
@@ -134,6 +135,12 @@ const ApiPublicWaktuSolatRoute = ApiPublicWaktuSolatRouteImport.update({
   path: '/api/public/waktu-solat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPaymentsAffiliateFeeRoute =
+  ApiPublicPaymentsAffiliateFeeRouteImport.update({
+    id: '/api/public/payments/affiliate-fee',
+    path: '/api/public/payments/affiliate-fee',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicPaymentsCheckoutRoute =
   ApiPublicPaymentsCheckoutRouteImport.update({
     id: '/api/public/payments/checkout',
@@ -178,6 +185,7 @@ export interface FileRoutesByFullPath {
   '/r/$code': typeof RCodeRoute
   '/api/public/admin': typeof ApiPublicAdminRoute
   '/api/public/waktu-solat': typeof ApiPublicWaktuSolatRoute
+  '/api/public/payments/affiliate-fee': typeof ApiPublicPaymentsAffiliateFeeRoute
   '/api/public/payments/checkout': typeof ApiPublicPaymentsCheckoutRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -204,6 +212,7 @@ export interface FileRoutesByTo {
   '/r/$code': typeof RCodeRoute
   '/api/public/admin': typeof ApiPublicAdminRoute
   '/api/public/waktu-solat': typeof ApiPublicWaktuSolatRoute
+  '/api/public/payments/affiliate-fee': typeof ApiPublicPaymentsAffiliateFeeRoute
   '/api/public/payments/checkout': typeof ApiPublicPaymentsCheckoutRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -231,6 +240,7 @@ export interface FileRoutesById {
   '/r/$code': typeof RCodeRoute
   '/api/public/admin': typeof ApiPublicAdminRoute
   '/api/public/waktu-solat': typeof ApiPublicWaktuSolatRoute
+  '/api/public/payments/affiliate-fee': typeof ApiPublicPaymentsAffiliateFeeRoute
   '/api/public/payments/checkout': typeof ApiPublicPaymentsCheckoutRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -259,6 +269,7 @@ export interface FileRouteTypes {
     | '/r/$code'
     | '/api/public/admin'
     | '/api/public/waktu-solat'
+    | '/api/public/payments/affiliate-fee'
     | '/api/public/payments/checkout'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
@@ -285,6 +296,7 @@ export interface FileRouteTypes {
     | '/r/$code'
     | '/api/public/admin'
     | '/api/public/waktu-solat'
+    | '/api/public/payments/affiliate-fee'
     | '/api/public/payments/checkout'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
@@ -311,6 +323,7 @@ export interface FileRouteTypes {
     | '/r/$code'
     | '/api/public/admin'
     | '/api/public/waktu-solat'
+    | '/api/public/payments/affiliate-fee'
     | '/api/public/payments/checkout'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
@@ -338,6 +351,7 @@ export interface RootRouteChildren {
   RCodeRoute: typeof RCodeRoute
   ApiPublicAdminRoute: typeof ApiPublicAdminRoute
   ApiPublicWaktuSolatRoute: typeof ApiPublicWaktuSolatRoute
+  ApiPublicPaymentsAffiliateFeeRoute: typeof ApiPublicPaymentsAffiliateFeeRoute
   ApiPublicPaymentsCheckoutRoute: typeof ApiPublicPaymentsCheckoutRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
@@ -486,6 +500,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWaktuSolatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/payments/affiliate-fee': {
+      id: '/api/public/payments/affiliate-fee'
+      path: '/api/public/payments/affiliate-fee'
+      fullPath: '/api/public/payments/affiliate-fee'
+      preLoaderRoute: typeof ApiPublicPaymentsAffiliateFeeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/payments/checkout': {
       id: '/api/public/payments/checkout'
       path: '/api/public/payments/checkout'
@@ -538,6 +559,7 @@ const rootRouteChildren: RootRouteChildren = {
   RCodeRoute: RCodeRoute,
   ApiPublicAdminRoute: ApiPublicAdminRoute,
   ApiPublicWaktuSolatRoute: ApiPublicWaktuSolatRoute,
+  ApiPublicPaymentsAffiliateFeeRoute: ApiPublicPaymentsAffiliateFeeRoute,
   ApiPublicPaymentsCheckoutRoute: ApiPublicPaymentsCheckoutRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,

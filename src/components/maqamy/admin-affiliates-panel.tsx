@@ -8,7 +8,7 @@ import {
   getAffiliateMonthlyReport, listAdminAffiliateCommissions, listAdminAffiliates, payAdminAffiliate, updateAdminAffiliate,
   type AdminAffiliate, type AffiliateCommission, type AffiliatePayout, type AffiliateReport,
  decideAdminAffiliateCode } from "@/lib/admin-api";
-import { COMMISSION_LABELS, STATUS_LABELS, csvCell, monthLabel, recentMonths, type AffiliateStatus, type CommissionStatus } from "@/lib/affiliate";
+import { AFFILIATE_FEE_RM, COMMISSION_LABELS, STATUS_LABELS, csvCell, monthLabel, recentMonths, type AffiliateStatus, type CommissionStatus } from "@/lib/affiliate";
 import { formatRM } from "@/lib/maqamy-products";
 
 const errorText = (error: unknown, fallback: string) => (error instanceof Error ? error.message : fallback);
@@ -103,7 +103,7 @@ function AffiliatePeople() {
       {others.length === 0 ? <p className="border border-dashed border-brand-gold/40 py-14 text-center text-sm text-muted-foreground">No affiliates yet. Share maqamy.co/affiliate to invite partners.</p> : others.map((a) => <article key={a.id} className="animate-fade-soft border border-brand-gold/25 bg-card p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <div className="flex flex-wrap items-center gap-3"><h3 className="font-display text-2xl">{a.full_name}</h3><Pill text={STATUS_LABELS[a.status as AffiliateStatus] ?? a.status} tone={statusTone[a.status as AffiliateStatus] ?? ""} /></div>
+            <div className="flex flex-wrap items-center gap-3"><h3 className="font-display text-2xl">{a.full_name}</h3><Pill text={STATUS_LABELS[a.status as AffiliateStatus] ?? a.status} tone={statusTone[a.status as AffiliateStatus] ?? ""} />{(a.status === "active" || a.status === "paused") && "membership_until" in a ? <MembershipPill until={a.membership_until} paidAt={a.fee_paid_at} /> : null}</div>
             <p className="mt-1 text-sm text-muted-foreground">{a.email} · {a.phone} · link maqamy.co/r/{a.code} · code {a.code}</p>
             <p className="mt-1 text-xs font-semibold uppercase tracking-[0.2em] text-brand-gold">{a.totals.orders} orders · {a.introduced ?? 0} introduced · {a.commission_rate}% commission · customers get {a.customer_discount}% off</p>
           </div>
@@ -259,4 +259,12 @@ function Tile({ title, value, note, dark }: { title: string; value: string; note
     <p className="mt-2 font-display text-3xl">{value}</p>
     <p className={`mt-1 text-xs ${dark ? "text-brand-cream/70" : "text-muted-foreground"}`}>{note}</p>
   </div>;
+}
+
+/** Joining fee state: unpaid after approval, member until a date, or ended. */
+function MembershipPill({ until, paidAt }: { until: string | null; paidAt: string | null }) {
+  const date = (v: string) => new Date(v).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kuala_Lumpur" });
+  if (!until) return <Pill text={`RM${AFFILIATE_FEE_RM} fee not paid`} tone="bg-amber-100 text-amber-900" />;
+  if (new Date(until).getTime() <= Date.now()) return <Pill text={`Membership ended ${date(until)}`} tone="bg-red-100 text-red-900" />;
+  return <Pill text={`${paidAt ? "Paid · " : ""}member until ${date(until)}`} tone="bg-emerald-100 text-emerald-900" />;
 }

@@ -9,6 +9,14 @@ export const AFFILIATE_TAP_KEY = "maqamy-affiliate-tap";
 export const INTRODUCER_KEY = "maqamy-introducer";
 export const INTRODUCER_MONTHS = 12;
 export const CODE_LOCK_MONTHS = 3;
+/** One-time joining fee, paid after approval, for this many years of membership. */
+export const AFFILIATE_FEE_RM = 100;
+export const MEMBERSHIP_YEARS = 3;
+
+/** True while a paid (or grandfathered) membership is current. */
+export function membershipActive(until: string | null | undefined, now = new Date()): boolean {
+  return Boolean(until) && new Date(until as string).getTime() > now.getTime();
+}
 export const REF_DAYS = 30;
 export const RELEASE_DAYS = 14;
 

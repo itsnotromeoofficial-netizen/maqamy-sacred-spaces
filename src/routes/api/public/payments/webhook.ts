@@ -44,6 +44,18 @@ async function recordCommission(
 async function handleWebhook(req: Request, env: StripeEnv) {
   const event = await verifyWebhook(req, env);
 
+  // Affiliate joining fee: a separate kind of checkout, never an order.
+  if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
+    const session = event.data.object;
+    if (session.metadata?.["kind"] === "affiliate_fee") {
+      if (session.payment_status === "paid") {
+        const { markAffiliateFeePaid } = await import("@/lib/affiliate-fee.server");
+        await markAffiliateFeePaid(session, env);
+      }
+      return;
+    }
+  }
+
   switch (event.type) {
     case "checkout.session.completed": {
       const session = event.data.object;
