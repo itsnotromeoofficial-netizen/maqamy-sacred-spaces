@@ -116,7 +116,7 @@ function CollectionsPage() {
           </section>
 
           <section className="px-5 pb-16 sm:px-8 lg:px-12 lg:pb-24">
-            <div className="mx-auto grid max-w-6xl grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
+            <div className="mx-auto grid max-w-[1600px] grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-8 xl:grid-cols-3 xl:gap-10">
               {all.map((item) => (
                 <ProductCard key={item.key} item={item} onOpen={() => setSelectedKey(item.key)} />
               ))}
@@ -138,7 +138,7 @@ function ProductCard({ item, onOpen }: { item: GridItem; onOpen: () => void }) {
       onClick={onOpen}
       className="group flex flex-col border border-brand-forest/10 bg-card text-left transition-all duration-300 hover:-translate-y-1 hover:border-brand-forest/30 hover:shadow-maqamy"
     >
-      <div className="maqamy-product-image relative isolate flex aspect-square items-center justify-center overflow-hidden bg-brand-forest p-5 sm:p-8">
+      <div className="maqamy-product-image relative isolate flex aspect-square items-center justify-center overflow-hidden bg-brand-forest p-6 sm:p-10">
         <Ambient src={ambientPhoto(item.image, item.product?.id)} />
         {item.image ? (
           <img src={item.image} alt={item.imageAlt} className="relative h-full w-full object-contain drop-shadow-[0_18px_30px_rgba(0,0,0,0.45)] transition-transform duration-700 ease-out group-hover:scale-[1.03]" loading="lazy" />
@@ -146,12 +146,12 @@ function ProductCard({ item, onOpen }: { item: GridItem; onOpen: () => void }) {
           <span className="type-body relative font-display text-3xl italic text-brand-cream/70">{item.label}</span>
         )}
       </div>
-      <div className="flex flex-1 flex-col gap-1 p-3 sm:p-5">
-        <p className="type-label text-[9px] font-semibold uppercase tracking-[0.3em] text-brand-gold">{item.label}</p>
-        <h3 className="type-productCard font-display text-base font-light leading-snug sm:text-xl">{trWord(item.packageName, lang)}</h3>
+      <div className="flex flex-1 flex-col gap-1.5 p-5 sm:p-7">
+        <p className="type-label text-[11px] font-semibold uppercase tracking-[0.3em] text-brand-gold">{item.label}</p>
+        <h3 className="type-productCard font-display text-2xl font-light leading-snug sm:text-3xl">{trWord(item.packageName, lang)}</h3>
         <div className="mt-auto flex items-end justify-between gap-2 pt-2">
-          <p className="font-display text-sm sm:text-lg type-price">{formatRM(item.price)}{item.packageName === "Bespoke" ? "+" : ""}</p>
-          <span className={`text-[9px] font-semibold uppercase tracking-[0.2em] ${item.availability === "out_of_stock" ? "text-destructive" : item.availability === "preorder" ? "text-brand-gold" : "text-muted-foreground"}`}>
+          <p className="font-display text-xl sm:text-2xl type-price">{formatRM(item.price)}{item.packageName === "Bespoke" ? "+" : ""}</p>
+          <span className={`text-[11px] font-semibold uppercase tracking-[0.2em] ${item.availability === "out_of_stock" ? "text-destructive" : item.availability === "preorder" ? "text-brand-gold" : "text-muted-foreground"}`}>
             {item.availability === "preorder" ? t("Pre-order", "Pra-tempahan") : item.availability === "available" ? t(`${item.stock} left`, `${item.stock} lagi`) : t("Sold out", "Habis")}
           </span>
         </div>
@@ -176,12 +176,12 @@ function ProductDetail({ item, signedIn, onAdd, onBack }: {
 
   return (
     <section className="animate-page-in px-5 py-8 sm:px-8 lg:px-12 lg:py-12">
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-[1600px]">
         <Button variant="ghost" size="sm" onClick={onBack} className="mb-6 -ml-2 text-brand-forest">
           <ArrowLeft /> {t("Back to collections", "Kembali ke koleksi")}
         </Button>
 
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-16">
           <figure className="maqamy-product-image relative isolate min-w-0 self-start overflow-hidden bg-brand-forest p-4 sm:p-8">
             <Ambient src={ambientPhoto(item.image, item.product?.id)} />
             {photos.length ? (
