@@ -205,3 +205,26 @@ export const HOLY_CITIES = [
   { key: "makkah", en: "Makkah", ms: "Makkah", lat: 21.4225, lng: 39.8262 },
   { key: "madinah", en: "Madinah", ms: "Madinah", lat: 24.4672, lng: 39.6111 },
 ] as const;
+
+const OFFICIAL = "https://www.e-solat.gov.my/index.php?r=esolatApi/takwimsolat";
+/** Tried in order: the official week view sometimes fails (e.g. across the new year) while month and today still work. */
+const PERIODS = ["week", "month", "today"] as const;
+
+/** Up to seven days from today, from the first official timetable view that answers. */
+export async function fetchOfficialWeek(zone: string, now = new Date(), doFetch: typeof fetch = fetch): Promise<PrayerWeek> {
+  const today = malaysiaDate(now);
+  const until = malaysiaDate(now, 7);
+  for (const period of PERIODS) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 10_000);
+      const res = await doFetch(`${OFFICIAL}&period=${period}&zone=${zone}`, { signal: controller.signal, headers: { accept: "application/json" } });
+      clearTimeout(timer);
+      if (!res.ok) continue;
+      const week = normaliseWeek(zone, await res.json());
+      const days = week.days.filter((d) => d.date >= today && d.date < until);
+      if (days.some((d) => d.date === today)) return { zone, days };
+    } catch { /* try the next view */ }
+  }
+  throw new Error("unavailable");
+}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { DEFAULT_ZONE, isZoneCode, normaliseWeek, type PrayerWeek } from "@/lib/waktu-solat";
+import { DEFAULT_ZONE, fetchOfficialWeek, isZoneCode, type PrayerWeek } from "@/lib/waktu-solat";
 
 const ZONE_KEY = "maqamy-prayer-zone";
 const cacheKey = (zone: string) => `maqamy-prayer-week-${zone}`;
@@ -25,11 +25,7 @@ async function load(zone: string): Promise<PrayerWeek> {
     const r = await fetch(`/api/public/waktu-solat?zone=${zone}`);
     if (r.ok) { const w = (await r.json()) as PrayerWeek; if (w.days?.length) return w; }
   } catch { /* fall through */ }
-  const r = await fetch(`https://www.e-solat.gov.my/index.php?r=esolatApi/takwimsolat&period=week&zone=${zone}`);
-  if (!r.ok) throw new Error("unavailable");
-  const w = normaliseWeek(zone, await r.json());
-  if (!w.days.length) throw new Error("unavailable");
-  return w;
+  return fetchOfficialWeek(zone);
 }
 
 /** A week of prayer times for a zone, shown instantly from this device's last copy while refreshing. */
