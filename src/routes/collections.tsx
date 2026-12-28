@@ -7,7 +7,7 @@ import { SiteFooter, SiteHeader } from "@/components/maqamy/site-chrome";
 import { Button } from "@/components/ui/button";
 import { collectionDisplayName, collections, formatRM, type ProductCollection } from "@/lib/maqamy-products";
 import { useSiteAsset } from "@/lib/site-assets";
-import { productPhotos } from "@/lib/product-gallery";
+import { ambientPhoto, productPhotos } from "@/lib/product-gallery";
 import { useCart } from "@/lib/use-cart";
 import { useProducts, type CatalogueProduct } from "@/lib/use-products";
 import { msCollections, trWord, useLang } from "@/lib/i18n";
@@ -138,11 +138,12 @@ function ProductCard({ item, onOpen }: { item: GridItem; onOpen: () => void }) {
       onClick={onOpen}
       className="group flex flex-col border border-brand-forest/10 bg-card text-left transition-all duration-300 hover:-translate-y-1 hover:border-brand-forest/30 hover:shadow-maqamy"
     >
-      <div className="maqamy-product-image flex aspect-square items-center justify-center overflow-hidden bg-brand-mist p-4 sm:p-6">
+      <div className="maqamy-product-image relative isolate flex aspect-square items-center justify-center overflow-hidden bg-brand-forest p-5 sm:p-8">
+        <Ambient src={ambientPhoto(item.image, item.product?.id)} />
         {item.image ? (
-          <img src={item.image} alt={item.imageAlt} className="h-full w-full object-contain" loading="lazy" />
+          <img src={item.image} alt={item.imageAlt} className="relative h-full w-full object-contain drop-shadow-[0_18px_30px_rgba(0,0,0,0.45)] transition-transform duration-700 ease-out group-hover:scale-[1.03]" loading="lazy" />
         ) : (
-          <span className="type-body font-display text-3xl italic text-brand-forest/20">{item.label}</span>
+          <span className="type-body relative font-display text-3xl italic text-brand-cream/70">{item.label}</span>
         )}
       </div>
       <div className="flex flex-1 flex-col gap-1 p-3 sm:p-5">
@@ -181,7 +182,8 @@ function ProductDetail({ item, signedIn, onAdd, onBack }: {
         </Button>
 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14">
-          <figure className="maqamy-product-image min-w-0 self-start bg-brand-mist p-4 sm:p-8">
+          <figure className="maqamy-product-image relative isolate min-w-0 self-start overflow-hidden bg-brand-forest p-4 sm:p-8">
+            <Ambient src={ambientPhoto(item.image, item.product?.id)} />
             {photos.length ? (
               <ProductGallery photos={photos} alt={item.imageAlt} />
             ) : (
@@ -263,4 +265,13 @@ function DetailList({ title, items }: { title: string; items: string[] }) {
       </ul>
     </div>
   );
+}
+
+/** Softly blurred interior render behind a product, cropped above the photo's name band. */
+function Ambient({ src }: { src: string | null }) {
+  if (!src) return null;
+  return <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+    <img src={src} alt="" loading="lazy" className="absolute left-0 top-0 h-[140%] w-full origin-top scale-110 object-cover object-top blur-[16px] brightness-[0.7] saturate-[1.1] transition-transform duration-[1200ms] ease-out group-hover:scale-[1.16]" />
+    <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/35" />
+  </div>;
 }

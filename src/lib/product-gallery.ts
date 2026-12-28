@@ -28,3 +28,8 @@ export function productPhotos(mainImage: string | null, productId: string | unde
   const extras = productId ? (extraPhotos[productId] ?? []) : [];
   return mainImage ? [mainImage, ...extras] : extras;
 }
+
+/** The room render shown, softly blurred, behind a product: its first interior photo, else its main image. */
+export function ambientPhoto(mainImage: string | null, productId: string | undefined): string | null {
+  return (productId ? extraPhotos[productId]?.[0] : undefined) ?? mainImage;
+}
