@@ -84,7 +84,10 @@ function Message({ title, body }: { title: string; body: string }) {
 function JoinIntro({ signedIn, onJoined }: { signedIn: boolean; onJoined?: (a: Affiliate) => void }) {
   const { t } = useLang();
   const steps = [
-    [t("Apply", "Mohon"), t(`Tell us about you and choose your code. We review every application. Once approved, a one-time RM${AFFILIATE_FEE_RM} joining fee gives you ${MEMBERSHIP_YEARS} years of membership.`, `Ceritakan tentang anda dan pilih kod anda. Kami menyemak setiap permohonan. Setelah diluluskan, yuran pendaftaran sekali sahaja RM${AFFILIATE_FEE_RM} memberi anda keahlian ${MEMBERSHIP_YEARS} tahun.`)],
+    // The joining fee is shown only to signed-in members, never on the public page.
+    [t("Apply", "Mohon"), signedIn
+      ? t(`Tell us about you and choose your code. We review every application. Once approved, a one-time RM${AFFILIATE_FEE_RM} joining fee gives you ${MEMBERSHIP_YEARS} years of membership.`, `Ceritakan tentang anda dan pilih kod anda. Kami menyemak setiap permohonan. Setelah diluluskan, yuran pendaftaran sekali sahaja RM${AFFILIATE_FEE_RM} memberi anda keahlian ${MEMBERSHIP_YEARS} tahun.`)
+      : t("Tell us about you and choose your code. We review every application.", "Ceritakan tentang anda dan pilih kod anda. Kami menyemak setiap permohonan.")],
     [t("Share", "Kongsi"), t(`Post your link. Anyone who taps it is credited to you for ${REF_DAYS} days.`, `Kongsi pautan anda. Sesiapa yang menekannya dikreditkan kepada anda selama ${REF_DAYS} hari.`)],
     [t("Earn", "Jana"), t("Earn commission on what your customers pay, paid monthly by bank transfer.", "Jana komisen atas bayaran pelanggan anda, dibayar bulanan melalui pindahan bank.")],
   ];
